@@ -1,0 +1,40 @@
+# Java e Maven
+**/target/
+*.class
+*.log
+backend/data/*
+!backend/data/.gitkeep
+*.mv.db
+*.trace.db
+*.lock.db
+
+# Node.js e Vite
+**/node_modules/
+**/dist/
+**/.vite/
+**/*.tsbuildinfo
+
+# IDEs e sistema operacional
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+.DS_Store
+Thumbs.db
+
+# Arquivos locais e segredos
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Temporários
+*.tmp
+*.swp
+*~
