@@ -1,4 +1,4 @@
-# Reserva de Espaços Universitários — LP2
+# Reserva de Espaços Universitários
 
 Sistema web para gerenciamento e reserva de espaços universitários, como salas de aula, auditórios e laboratórios. Projeto da disciplina Linguagens de Programação II da UFRN.
 
