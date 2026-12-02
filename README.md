@@ -9,10 +9,10 @@ Sistema web para gerenciamento e reserva de espaços universitários, como salas
 
 **Integrantes:**
 
-- Gabriel Ferreira Cavalcante — Matrícula: 20250035736
-- Joamerson Islan Santos Amaral — Matrícula: 20250039083
-- Jordson Albino Galvão Tavares — Matrícula: 20250023566
-- Sergio Victor dos Santos Dantas — Matrícula: 20250039655
+- Gabriel Ferreira Cavalcante - Matrícula: 20250035736
+- Joamerson Islan Santos Amaral - Matrícula: 20250039083
+- Jordson Albino Galvão Tavares - Matrícula: 20250023566
+- Sergio Victor dos Santos Dantas - Matrícula: 20250039655
 
 ## Estado atual
 
