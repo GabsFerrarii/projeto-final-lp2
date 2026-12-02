@@ -1,2 +1,2 @@
-/** Entidades de domínio a definir após a aprovação do diagrama UML. */
+/** Entidades de domínio e regras de negócio da API de reservas. */
 package br.ufrn.lp2.reservaespacos.domain;

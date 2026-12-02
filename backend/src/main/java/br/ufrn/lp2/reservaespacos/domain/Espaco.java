@@ -1,0 +1,94 @@
+package br.ufrn.lp2.reservaespacos.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import java.util.UUID;
+
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Espaco {
+
+    @Id
+    @GeneratedValue
+    private UUID id;
+
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String departamento;
+
+    @Column(nullable = false)
+    private Integer capacidade;
+
+    @Column(nullable = false)
+    private boolean reservado;
+
+    @Column(nullable = false)
+    private Integer qtdProjetores;
+
+    protected Espaco() {
+    }
+
+    protected Espaco(String nome, String departamento, Integer capacidade, Integer qtdProjetores) {
+        this.nome = nome;
+        this.departamento = departamento;
+        this.capacidade = capacidade;
+        this.qtdProjetores = qtdProjetores;
+        this.reservado = false;
+    }
+
+    public abstract boolean podeSerReservadoPor(Usuario usuario);
+
+    public void liberarEspaco() {
+        this.reservado = false;
+    }
+
+    public void reservarEspaco() {
+        this.reservado = true;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getDepartamento() {
+        return departamento;
+    }
+
+    public void setDepartamento(String departamento) {
+        this.departamento = departamento;
+    }
+
+    public Integer getCapacidade() {
+        return capacidade;
+    }
+
+    public void setCapacidade(Integer capacidade) {
+        this.capacidade = capacidade;
+    }
+
+    public boolean isReservado() {
+        return reservado;
+    }
+
+    public Integer getQtdProjetores() {
+        return qtdProjetores;
+    }
+
+    public void setQtdProjetores(Integer qtdProjetores) {
+        this.qtdProjetores = qtdProjetores;
+    }
+}
