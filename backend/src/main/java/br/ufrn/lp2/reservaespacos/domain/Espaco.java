@@ -85,6 +85,10 @@ public abstract class Espaco {
         return reservado;
     }
 
+    public void setReservado(boolean reservado) {
+        this.reservado = reservado;
+    }
+
     public Integer getQtdProjetores() {
         return qtdProjetores;
     }

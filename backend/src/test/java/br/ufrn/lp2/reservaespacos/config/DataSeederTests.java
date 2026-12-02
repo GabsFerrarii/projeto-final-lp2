@@ -1,6 +1,8 @@
 package br.ufrn.lp2.reservaespacos.config;
 
 import br.ufrn.lp2.reservaespacos.ReservaEspacosApiApplication;
+import br.ufrn.lp2.reservaespacos.repository.BolsaRepository;
+import br.ufrn.lp2.reservaespacos.repository.EspacoRepository;
 import br.ufrn.lp2.reservaespacos.repository.UsuarioRepository;
 import br.ufrn.lp2.reservaespacos.domain.PerfilAdministrador;
 import br.ufrn.lp2.reservaespacos.domain.Usuario;
@@ -30,18 +32,31 @@ class DataSeederTests {
         java.util.UUID adminId;
         try (ConfigurableApplicationContext app = startDevApplication(jdbcUrl)) {
             UsuarioRepository usuarios = app.getBean(UsuarioRepository.class);
+            EspacoRepository espacos = app.getBean(EspacoRepository.class);
+            BolsaRepository bolsas = app.getBean(BolsaRepository.class);
             assertEquals(1, usuarios.findByPerfilAdministradorAtivoTrue().size());
             adminId = usuarios.findByPerfilAdministradorAtivoTrue().getFirst().getId();
             assertEquals("administrador", usuarios.findByPerfilAdministradorAtivoTrue().getFirst().getLogin());
             assertTrue(app.getBean(PasswordEncoder.class).matches("senha-teste-123",
                 usuarios.findByPerfilAdministradorAtivoTrue().getFirst().getSenha()));
+            assertTrue(usuarios.findByLogin("joamerson").isPresent());
+            assertTrue(usuarios.findByLogin("ferreira").isPresent());
+            assertTrue(usuarios.findByLogin("gibeon").isPresent());
+            assertEquals(7, espacos.count());
+            assertEquals(2, bolsas.count());
+            assertEquals(1, bolsas.findByAtivoTrue().size());
         }
 
         try (ConfigurableApplicationContext app = startDevApplication(jdbcUrl)) {
             UsuarioRepository usuarios = app.getBean(UsuarioRepository.class);
+            EspacoRepository espacos = app.getBean(EspacoRepository.class);
+            BolsaRepository bolsas = app.getBean(BolsaRepository.class);
             assertEquals(1, usuarios.findByPerfilAdministradorAtivoTrue().size());
             assertEquals(adminId, usuarios.findByPerfilAdministradorAtivoTrue().getFirst().getId());
             assertEquals("administrador", usuarios.findByPerfilAdministradorAtivoTrue().getFirst().getLogin());
+            assertEquals(7, espacos.count());
+            assertEquals(2, bolsas.count());
+            assertEquals(1, bolsas.findByAtivoTrue().size());
         }
     }
 
