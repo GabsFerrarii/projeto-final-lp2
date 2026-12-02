@@ -5,7 +5,7 @@ Sistema web para gerenciamento e reserva de espaços universitários, como salas
 **Instituição:** Universidade Federal do Rio Grande do Norte (UFRN)  
 **Disciplina:** Linguagens de Programação II  
 **Docente:** Jerffeson Gomes Dutra  
-**Repositório:** <https://github.com/GabsFerrarii/projeto-final-lp2.git>
+**Repositório:** <https://github.com/GabsFerrarii/projeto-final-lp2>
 
 **Integrantes:**
 
