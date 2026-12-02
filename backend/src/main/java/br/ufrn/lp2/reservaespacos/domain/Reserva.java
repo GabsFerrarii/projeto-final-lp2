@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -90,16 +91,18 @@ public class Reserva {
         }
 
         if (situacao == SituacaoReserva.EM_ANALISE) {
-            setSituacao(SituacaoReserva.CANCELADA);
+            this.situacao = SituacaoReserva.CANCELADA;
             return Optional.empty();
         }
 
         if (situacao == SituacaoReserva.ATIVA) {
-            setSituacao(SituacaoReserva.CANCELADA);
+            this.situacao = SituacaoReserva.CANCELADA;
             this.espaco.liberarEspaco();
             LocalDateTime limiteSemPenalidade = inicioReserva.minusDays(1);
-            if (LocalDateTime.now().isAfter(limiteSemPenalidade)) {
-                return Optional.of(new Bloqueio(this.solicitante, this));
+            if (usuario.equals(solicitante) && LocalDateTime.now().isAfter(limiteSemPenalidade)) {
+                Bloqueio bloqueio = new Bloqueio(this.solicitante, this);
+                this.solicitante.getBloqueios().add(bloqueio);
+                return Optional.of(bloqueio);
             }
             return Optional.empty();
         }
@@ -113,9 +116,14 @@ public class Reserva {
     }
 
     public Bloqueio registrarNaoComparecimento() {
+        if (this.situacao != SituacaoReserva.ATIVA) {
+            throw new IllegalStateException("Apenas reservas ativas podem registrar nao comparecimento");
+        }
         this.situacao = SituacaoReserva.NAO_COMPARECEU;
         this.espaco.liberarEspaco();
-        return new Bloqueio(this.solicitante, this);
+        Bloqueio bloqueio = new Bloqueio(this.solicitante, this);
+        this.solicitante.getBloqueios().add(bloqueio);
+        return bloqueio;
     }
 
     private void validarAdministrador(PerfilAdministrador admin) {
@@ -164,11 +172,23 @@ public class Reserva {
         return situacao;
     }
 
-    public void setSituacao(SituacaoReserva situacao) {
-        this.situacao = situacao;
-    }
-
     public String getMotivoRecusa() {
         return motivoRecusa;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Reserva other)) {
+            return false;
+        }
+        return getId() != null && Objects.equals(getId(), other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
     }
 }

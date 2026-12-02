@@ -10,6 +10,7 @@ import jakarta.persistence.OneToOne;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -54,8 +55,8 @@ public class PerfilAdministrador {
         reserva.aprovar(this);
     }
 
-    public void negarSolicitacao(Reserva reserva) {
-        reserva.recusar(this);
+    public void negarSolicitacao(Reserva reserva, String motivo) {
+        reserva.recusar(this, motivo);
     }
 
     public void avaliarDesbloqueio(SolicitacaoDesbloqueio solicitacao, boolean acatar, String parecer) {
@@ -105,5 +106,21 @@ public class PerfilAdministrador {
 
     public void setDataRevogacao(LocalDate dataRevogacao) {
         this.dataRevogacao = dataRevogacao;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof PerfilAdministrador other)) {
+            return false;
+        }
+        return getId() != null && Objects.equals(getId(), other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
     }
 }

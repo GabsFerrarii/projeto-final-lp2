@@ -7,9 +7,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -70,14 +70,7 @@ public class Usuario {
         if (reserva == null) {
             throw new IllegalArgumentException("Reserva nao pode ser nula");
         }
-        LocalDateTime limiteCancelamento = reserva.getInicioReserva().minusDays(1);
-        if (LocalDateTime.now().isAfter(limiteCancelamento)) {
-            throw new IllegalStateException("Cancelamento permitido somente ate 1 dia antes do inicio da reserva");
-        }
-
-        Optional<Bloqueio> bloqueio = reserva.cancelar(this);
-        reserva.setSituacao(SituacaoReserva.CANCELADA);
-        return bloqueio;
+        return reserva.cancelar(this);
     }
 
     public SolicitacaoDesbloqueio contestarBloqueio(Bloqueio bloqueio, String justificativa) {
@@ -125,5 +118,21 @@ public class Usuario {
 
     public List<Bloqueio> getBloqueios() {
         return bloqueios;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Usuario other)) {
+            return false;
+        }
+        return getId() != null && Objects.equals(getId(), other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
     }
 }
