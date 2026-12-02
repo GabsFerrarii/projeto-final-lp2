@@ -38,6 +38,12 @@ public class UsuarioController {
     public record CadastrarVinculoRequest(String matricula, LocalDate dataInicio) {
     }
 
+    public record NomearAdministradorRequest(UUID administradorId) {
+    }
+
+    public record AssociarLaboratorioProfessorRequest(UUID administradorId) {
+    }
+
     public record UsuarioResponse(UUID id, String nome, boolean administradorAtivo) {
         public static UsuarioResponse from(Usuario usuario) {
             return new UsuarioResponse(
@@ -140,5 +146,31 @@ public class UsuarioController {
             id, request.matricula(), request.dataInicio()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(VinculoResponse.from(vinculo));
+    }
+
+    @PostMapping("/{id}/administrador")
+    public UsuarioResponse nomearAdministrador(
+        @PathVariable UUID id,
+        @RequestBody NomearAdministradorRequest request
+    ) {
+        if (request == null || request.administradorId() == null) {
+            throw new IllegalArgumentException("Administrador executor e obrigatorio");
+        }
+        return UsuarioResponse.from(usuarioService.nomearAdministrador(id, request.administradorId()));
+    }
+
+    @PostMapping("/{id}/vinculos/professor/laboratorios/{laboratorioId}")
+    public VinculoResponse associarLaboratorioProfessor(
+        @PathVariable UUID id,
+        @PathVariable UUID laboratorioId,
+        @RequestBody AssociarLaboratorioProfessorRequest request
+    ) {
+        if (request == null || request.administradorId() == null) {
+            throw new IllegalArgumentException("Administrador executor e obrigatorio");
+        }
+        VinculoProfessor professor = usuarioService.associarLaboratorioProfessor(
+            id, laboratorioId, request.administradorId()
+        );
+        return VinculoResponse.from(professor);
     }
 }

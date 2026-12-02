@@ -48,6 +48,16 @@ public class Bolsa {
         this.ativo = false;
     }
 
+    public void reativar(Laboratorio laboratorio, LocalDate dataInicio, LocalDate dataFim) {
+        if (laboratorio == null || dataInicio == null) {
+            throw new IllegalArgumentException("Laboratorio e data de inicio sao obrigatorios");
+        }
+        this.laboratorio = laboratorio;
+        this.dataInicio = dataInicio;
+        this.dataFim = dataFim;
+        this.ativo = true;
+    }
+
     public UUID getId() {
         return id;
     }

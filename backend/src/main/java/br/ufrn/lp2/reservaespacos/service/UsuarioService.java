@@ -1,10 +1,15 @@
 package br.ufrn.lp2.reservaespacos.service;
 
+import br.ufrn.lp2.reservaespacos.domain.Espaco;
+import br.ufrn.lp2.reservaespacos.domain.Laboratorio;
+import br.ufrn.lp2.reservaespacos.domain.PerfilAdministrador;
 import br.ufrn.lp2.reservaespacos.domain.Usuario;
 import br.ufrn.lp2.reservaespacos.domain.Vinculo;
 import br.ufrn.lp2.reservaespacos.domain.VinculoAluno;
 import br.ufrn.lp2.reservaespacos.domain.VinculoProfessor;
+import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import br.ufrn.lp2.reservaespacos.exception.RecursoNaoEncontradoException;
+import br.ufrn.lp2.reservaespacos.repository.EspacoRepository;
 import br.ufrn.lp2.reservaespacos.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,9 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarios;
+    private final EspacoRepository espacos;
 
-    public UsuarioService(UsuarioRepository usuarios) {
+    public UsuarioService(UsuarioRepository usuarios, EspacoRepository espacos) {
         this.usuarios = usuarios;
+        this.espacos = espacos;
     }
 
     @Transactional(readOnly = true)
@@ -72,8 +79,8 @@ public class UsuarioService {
         Usuario usuario = buscar(usuarioId);
         VinculoAluno vinculo = new VinculoAluno(usuario, matricula, dataInicio);
         usuario.getVinculos().add(vinculo);
-        usuarios.save(usuario);
-        return vinculo;
+        Usuario salvo = usuarios.save(usuario);
+        return (VinculoAluno) salvo.getVinculos().getLast();
     }
 
     @Transactional
@@ -84,7 +91,48 @@ public class UsuarioService {
         Usuario usuario = buscar(usuarioId);
         VinculoProfessor vinculo = new VinculoProfessor(usuario, matricula, dataInicio);
         usuario.getVinculos().add(vinculo);
+        Usuario salvo = usuarios.save(usuario);
+        return (VinculoProfessor) salvo.getVinculos().getLast();
+    }
+
+    @Transactional
+    public Usuario nomearAdministrador(UUID usuarioAlvoId, UUID administradorId) {
+        PerfilAdministrador executor = buscarAdministradorAtivo(administradorId);
+        Usuario usuarioAlvo = buscar(usuarioAlvoId);
+        executor.nomearAdministrador(usuarioAlvo);
+        return usuarios.save(usuarioAlvo);
+    }
+
+    @Transactional
+    public VinculoProfessor associarLaboratorioProfessor(UUID usuarioId, UUID laboratorioId, UUID administradorId) {
+        PerfilAdministrador executor = buscarAdministradorAtivo(administradorId);
+        Usuario usuario = buscar(usuarioId);
+        VinculoProfessor professor = usuario.getVinculos().stream()
+            .filter(VinculoProfessor.class::isInstance)
+            .map(VinculoProfessor.class::cast)
+            .filter(Vinculo::isAtivo)
+            .findFirst()
+            .orElseThrow(() -> new RecursoNaoEncontradoException(
+                "Vinculo de professor ativo nao encontrado para o usuario: " + usuarioId
+            ));
+        Espaco espaco = espacos.findById(laboratorioId)
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Laboratorio nao encontrado: " + laboratorioId));
+        if (!(espaco instanceof Laboratorio laboratorio)) {
+            throw new IllegalArgumentException("Espaco informado nao e um laboratorio: " + laboratorioId);
+        }
+        executor.associarLaboratorioProfessor(professor, laboratorio);
         usuarios.save(usuario);
-        return vinculo;
+        return professor;
+    }
+
+    private PerfilAdministrador buscarAdministradorAtivo(UUID administradorId) {
+        if (administradorId == null) {
+            throw new IllegalArgumentException("Administrador executor e obrigatorio");
+        }
+        Usuario admin = buscar(administradorId);
+        if (!admin.estaAtivoComoAdmin()) {
+            throw new OperacaoNaoPermitidaException("Administrador ativo e obrigatorio");
+        }
+        return admin.getPerfilAdministrador();
     }
 }

@@ -76,6 +76,77 @@ public class PerfilAdministrador {
         solicitacao.rejeitar(this, parecer, diasPenalidade);
     }
 
+    public PerfilAdministrador nomearAdministrador(Usuario usuarioAlvo) {
+        validarAdministradorAtivo("Apenas administrador ativo pode nomear outro administrador");
+        if (usuarioAlvo == null) {
+            throw new IllegalArgumentException("Usuario alvo e obrigatorio");
+        }
+        if (usuarioAlvo.estaAtivoComoAdmin()) {
+            throw new IllegalStateException("Usuario ja possui perfil de administrador ativo");
+        }
+        PerfilAdministrador perfilExistente = usuarioAlvo.getPerfilAdministrador();
+        if (perfilExistente != null) {
+            perfilExistente.setAtivo(true);
+            perfilExistente.setDataRevogacao(null);
+            perfilExistente.setDataNomeacao(LocalDate.now());
+            return perfilExistente;
+        }
+        PerfilAdministrador novoPerfil = new PerfilAdministrador(usuarioAlvo, LocalDate.now());
+        usuarioAlvo.setPerfilAdministrador(novoPerfil);
+        return novoPerfil;
+    }
+
+    public Bolsa vincularBolsa(VinculoAluno aluno, Laboratorio laboratorio, LocalDate dataInicio) {
+        return vincularBolsa(aluno, laboratorio, dataInicio, null);
+    }
+
+    public Bolsa vincularBolsa(VinculoAluno aluno, Laboratorio laboratorio, LocalDate dataInicio, LocalDate dataFim) {
+        validarAdministradorAtivo("Apenas administrador ativo pode vincular bolsa");
+        if (aluno == null || laboratorio == null || dataInicio == null) {
+            throw new IllegalArgumentException("Aluno, laboratorio e data de inicio sao obrigatorios");
+        }
+        if (!aluno.isAtivo()) {
+            throw new IllegalStateException("Vinculo de aluno deve estar ativo para receber bolsa");
+        }
+        if (dataFim != null && dataFim.isBefore(dataInicio)) {
+            throw new IllegalArgumentException("Data de fim da bolsa nao pode ser anterior a data de inicio");
+        }
+        Bolsa bolsaExistente = aluno.getBolsa();
+        if (bolsaExistente != null) {
+            if (bolsaExistente.isAtivo()) {
+                throw new IllegalStateException("Aluno ja possui bolsa ativa");
+            }
+            bolsaExistente.reativar(laboratorio, dataInicio, dataFim);
+            return bolsaExistente;
+        }
+        Bolsa novaBolsa = new Bolsa(aluno, laboratorio, dataInicio);
+        novaBolsa.setDataFim(dataFim);
+        aluno.setBolsa(novaBolsa);
+        return novaBolsa;
+    }
+
+    public void associarLaboratorioProfessor(VinculoProfessor professor, Laboratorio laboratorio) {
+        validarAdministradorAtivo("Apenas administrador ativo pode associar laboratorio a professor");
+        if (professor == null || laboratorio == null) {
+            throw new IllegalArgumentException("Professor e laboratorio sao obrigatorios");
+        }
+        if (!professor.isAtivo()) {
+            throw new IllegalStateException("Vinculo de professor deve estar ativo");
+        }
+        if (!professor.getLaboratorios().contains(laboratorio)) {
+            professor.getLaboratorios().add(laboratorio);
+        }
+        if (!laboratorio.getProfessores().contains(professor)) {
+            laboratorio.getProfessores().add(professor);
+        }
+    }
+
+    private void validarAdministradorAtivo(String mensagem) {
+        if (!estaAtivo()) {
+            throw new IllegalStateException(mensagem);
+        }
+    }
+
     public UUID getId() {
         return id;
     }
