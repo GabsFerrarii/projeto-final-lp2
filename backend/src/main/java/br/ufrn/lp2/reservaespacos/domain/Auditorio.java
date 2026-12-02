@@ -23,12 +23,7 @@ public class Auditorio extends Espaco {
         if (usuario == null || usuario.estaBloqueado()) {
             return false;
         }
-        int qtdPessoasSolicitada = usuario.getReservas().stream()
-            .filter(reserva -> this.equals(reserva.getEspaco()))
-            .reduce((anterior, atual) -> atual)
-            .map(Reserva::getQtdPessoas)
-            .orElse(1);
-        return qtdPessoasSolicitada < getCapacidade();
+        return usuario.getVinculos().stream().anyMatch(Vinculo::isAtivo);
     }
 
     public boolean isPossuiSistemaDeSom() {

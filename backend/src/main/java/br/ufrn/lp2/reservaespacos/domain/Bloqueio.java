@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -58,7 +59,13 @@ public class Bloqueio {
     }
 
     public boolean estaVigente() {
-        return status != StatusBloqueio.REVOGADO;
+        if (status == StatusBloqueio.REVOGADO) {
+            return false;
+        }
+        if (status == StatusBloqueio.CUMPRINDO_PENALIDADE) {
+            return LocalDateTime.now().isBefore(dataLiberacao);
+        }
+        return true;
     }
 
     public SolicitacaoDesbloqueio contestar(String justificativa) {
@@ -128,5 +135,21 @@ public class Bloqueio {
 
     public SolicitacaoDesbloqueio getSolicitacao() {
         return solicitacao;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Bloqueio other)) {
+            return false;
+        }
+        return getId() != null && Objects.equals(getId(), other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
     }
 }
