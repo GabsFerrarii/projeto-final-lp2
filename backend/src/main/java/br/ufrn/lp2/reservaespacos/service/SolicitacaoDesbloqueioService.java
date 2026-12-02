@@ -60,6 +60,15 @@ public class SolicitacaoDesbloqueioService {
     @Transactional
     public SolicitacaoDesbloqueio avaliar(UUID solicitacaoId, UUID administradorId,
                                           boolean acatar, String parecer) {
+        return avaliar(solicitacaoId, administradorId, acatar, parecer, null);
+    }
+
+    @Transactional
+    public SolicitacaoDesbloqueio avaliar(UUID solicitacaoId, UUID administradorId,
+                                          boolean acatar, String parecer, Integer diasPenalidade) {
+        if (!acatar && diasPenalidade != null && diasPenalidade <= 0) {
+            throw new IllegalArgumentException("Prazo de penalidade deve ser maior que zero");
+        }
         SolicitacaoDesbloqueio solicitacao = buscar(solicitacaoId);
         if (solicitacao.getSituacao() != SituacaoSolicitacao.PENDENTE) {
             throw new OperacaoNaoPermitidaException("Solicitacao ja avaliada");
@@ -69,7 +78,8 @@ public class SolicitacaoDesbloqueioService {
         if (!administrador.estaAtivoComoAdmin()) {
             throw new OperacaoNaoPermitidaException("Administrador ativo e obrigatorio");
         }
-        administrador.getPerfilAdministrador().avaliarDesbloqueio(solicitacao, acatar, parecer);
+        administrador.getPerfilAdministrador()
+            .avaliarDesbloqueio(solicitacao, acatar, parecer, diasPenalidade);
         bloqueios.save(solicitacao.getBloqueio());
         return solicitacoes.save(solicitacao);
     }

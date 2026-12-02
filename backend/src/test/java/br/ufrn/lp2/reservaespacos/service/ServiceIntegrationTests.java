@@ -104,6 +104,39 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void rejeicaoDeDesbloqueioAplicaPrazoPenalidadeCustomizadoOuPadrao() {
+        Usuario aluno1 = alunoComVinculo("Aluno F", "20260007");
+        Usuario aluno2 = alunoComVinculo("Aluno G", "20260008");
+        Usuario administrador = administrador("Admin F");
+        SalaDeAula sala = (SalaDeAula) espacos.cadastrar(new SalaDeAula("Sala 8", "IMD", 25, 1, 40));
+
+        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
+        Reserva r1 = reservas.solicitar(aluno1.getId(), sala.getId(), inicio, inicio.plusHours(1), 5);
+        reservas.aprovar(r1.getId(), administrador.getId());
+        Bloqueio b1 = bloqueios.registrarNaoComparecimento(r1.getId());
+        SolicitacaoDesbloqueio s1 = solicitacoes.solicitar(aluno1.getId(), b1.getId(), "Motivo 1");
+
+        assertThrows(IllegalArgumentException.class,
+            () -> solicitacoes.avaliar(s1.getId(), administrador.getId(), false, "Invalido", 0));
+
+        solicitacoes.avaliar(s1.getId(), administrador.getId(), false, "Reincidencia grave", 60);
+        Bloqueio b1Atualizado = bloqueios.buscar(b1.getId());
+        assertEquals(SituacaoSolicitacao.REJEITADA, solicitacoes.buscar(s1.getId()).getSituacao());
+        assertEquals(StatusBloqueio.CUMPRINDO_PENALIDADE, b1Atualizado.getStatus());
+        assertEquals(60, b1Atualizado.getPrazoPenalidadeDias());
+        assertTrue(b1Atualizado.getDataLiberacao().isAfter(LocalDateTime.now().plusDays(59)));
+
+        Reserva r2 = reservas.solicitar(aluno2.getId(), sala.getId(), inicio.plusDays(1), inicio.plusDays(1).plusHours(1), 5);
+        reservas.aprovar(r2.getId(), administrador.getId());
+        Bloqueio b2 = bloqueios.registrarNaoComparecimento(r2.getId());
+        SolicitacaoDesbloqueio s2 = solicitacoes.solicitar(aluno2.getId(), b2.getId(), "Motivo 2");
+
+        solicitacoes.avaliar(s2.getId(), administrador.getId(), false, "Sem justificativa");
+        Bloqueio b2Atualizado = bloqueios.buscar(b2.getId());
+        assertEquals(Bloqueio.DIAS_PENALIDADE_PADRAO, b2Atualizado.getPrazoPenalidadeDias());
+    }
+
+    @Test
     void concluirReservaAtivaELiberaEspaco() {
         Usuario aluno = alunoComVinculo("Aluno D", "20260005");
         Usuario administrador = administrador("Admin D");
