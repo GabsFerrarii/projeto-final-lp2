@@ -1,18 +1,23 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
+import FeedbackMessage from '../components/FeedbackMessage'
+import Modal from '../components/Modal'
 import { adminApi, espacosApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
 function AdminUsuariosPage() {
   const { data, loading, error, reload } = useApiData(adminApi.usuarios)
   const [selecionado, setSelecionado] = useState('')
-  const [mensagem, setMensagem] = useState('')
+  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(
+    null,
+  )
   const [nome, setNome] = useState('')
   const [senha, setSenha] = useState('')
   const [loginCriado, setLoginCriado] = useState('')
   const [enviando, setEnviando] = useState(false)
-  async function cadastrar(event: FormEvent) {
+  const [promovendoId, setPromovendoId] = useState<string | null>(null)
+  async function cadastrar(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    setMensagem('')
+    setFeedback(null)
     setLoginCriado('')
     setEnviando(true)
     try {
@@ -22,19 +27,25 @@ function AdminUsuariosPage() {
       setSenha('')
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao cadastrar usuário')
+      setFeedback({
+        message: e instanceof Error ? e.message : 'Falha ao cadastrar usuário',
+        tone: 'error',
+      })
     } finally {
       setEnviando(false)
     }
   }
   async function nomear(id: string) {
-    if (!window.confirm('Nomear este usuário como administrador?')) return
+    setEnviando(true)
     try {
       await adminApi.nomearAdministrador(id)
-      setMensagem('Administrador nomeado.')
+      setFeedback({ message: 'Administrador nomeado.', tone: 'success' })
+      setPromovendoId(null)
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha na nomeação')
+      setFeedback({ message: e instanceof Error ? e.message : 'Falha na nomeação', tone: 'error' })
+    } finally {
+      setEnviando(false)
     }
   }
   return (
@@ -63,16 +74,8 @@ function AdminUsuariosPage() {
         </label>
         <button disabled={enviando}>{enviando ? 'Cadastrando...' : 'Cadastrar'}</button>
       </form>
-      {loginCriado && (
-        <p role="status">
-          Login gerado: <strong>{loginCriado}</strong>
-        </p>
-      )}
-      {mensagem && (
-        <p className="error" role="alert">
-          {mensagem}
-        </p>
-      )}
+      {loginCriado && <FeedbackMessage message={`Login gerado: ${loginCriado}`} />}
+      {feedback && <FeedbackMessage message={feedback.message} tone={feedback.tone} />}
       {loading ? (
         <p>Carregando...</p>
       ) : error ? (
@@ -99,7 +102,7 @@ function AdminUsuariosPage() {
                   <td>
                     <button onClick={() => setSelecionado(u.id)}>Vínculos</button>{' '}
                     {!u.administradorAtivo && (
-                      <button onClick={() => nomear(u.id)}>Nomear admin</button>
+                      <button onClick={() => setPromovendoId(u.id)}>Nomear admin</button>
                     )}
                   </td>
                 </tr>
@@ -109,6 +112,23 @@ function AdminUsuariosPage() {
         </div>
       )}
       {selecionado && <VinculosAdmin id={selecionado} />}
+      {promovendoId && (
+        <Modal title="Nomear administrador" onClose={() => setPromovendoId(null)}>
+          <p>Confirma a nomeação deste usuário como administrador?</p>
+          <div className="toolbar">
+            <button disabled={enviando} onClick={() => void nomear(promovendoId)}>
+              {enviando ? 'Salvando…' : 'Confirmar nomeação'}
+            </button>
+            <button
+              className="button-secondary"
+              disabled={enviando}
+              onClick={() => setPromovendoId(null)}
+            >
+              Cancelar
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   )
 }
@@ -116,13 +136,18 @@ function AdminUsuariosPage() {
 function VinculosAdmin({ id }: { id: string }) {
   const { data, loading, error } = useApiData(() => adminApi.vinculos(id), id)
   const { data: espacos } = useApiData(espacosApi.listar)
-  const [mensagem, setMensagem] = useState('')
+  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(
+    null,
+  )
   async function associar(laboratorioId: string) {
     try {
       await adminApi.associarLaboratorio(id, laboratorioId)
-      setMensagem('Laboratório associado.')
+      setFeedback({ message: 'Laboratório associado.', tone: 'success' })
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha na associação')
+      setFeedback({
+        message: e instanceof Error ? e.message : 'Falha na associação',
+        tone: 'error',
+      })
     }
   }
   return (
@@ -154,7 +179,7 @@ function VinculosAdmin({ id }: { id: string }) {
             ))}
         </div>
       )}
-      {mensagem && <p role="status">{mensagem}</p>}
+      {feedback && <FeedbackMessage message={feedback.message} tone={feedback.tone} />}
     </div>
   )
 }

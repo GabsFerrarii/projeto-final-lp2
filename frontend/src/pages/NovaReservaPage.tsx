@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { espacosApi, reservasApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 import AppLink from '../routing/AppLink'
@@ -13,7 +13,7 @@ function NovaReservaPage() {
   const [qtdPessoas, setQuantidade] = useState('')
   const [resultado, setResultado] = useState('')
   const [enviando, setEnviando] = useState(false)
-  async function solicitar(event: FormEvent) {
+  async function solicitar(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setResultado('')
     setEnviando(true)

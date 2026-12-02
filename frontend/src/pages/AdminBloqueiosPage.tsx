@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, type SubmitEvent } from 'react'
+import FeedbackMessage from '../components/FeedbackMessage'
+import Modal from '../components/Modal'
 import { adminApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
@@ -10,17 +12,27 @@ function AdminBloqueiosPage() {
       await Promise.all(usuarios.map((usuario) => adminApi.bloqueiosUsuario(usuario.id)))
     ).flat()
   })
-  const [mensagem, setMensagem] = useState('')
-  async function decidir(id: string, acatar: boolean) {
-    const parecer = window.prompt('Parecer:')
-    if (!parecer) return
+  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(
+    null,
+  )
+  const [avaliacao, setAvaliacao] = useState<{ id: string; acatar: boolean } | null>(null)
+  const [parecer, setParecer] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  async function decidir(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!avaliacao || !parecer.trim()) return
+    setEnviando(true)
     try {
-      await adminApi.avaliarDesbloqueio(id, acatar, parecer)
-      setMensagem('Solicitação avaliada.')
+      await adminApi.avaliarDesbloqueio(avaliacao.id, avaliacao.acatar, parecer.trim())
+      setFeedback({ message: 'Solicitação avaliada.', tone: 'success' })
+      setAvaliacao(null)
+      setParecer('')
       reload()
       bloqueios.reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha na avaliação')
+      setFeedback({ message: e instanceof Error ? e.message : 'Falha na avaliação', tone: 'error' })
+    } finally {
+      setEnviando(false)
     }
   }
   return (
@@ -55,7 +67,7 @@ function AdminBloqueiosPage() {
         </div>
       )}
       <h2>Solicitações de desbloqueio</h2>
-      {mensagem && <p role="status">{mensagem}</p>}
+      {feedback && <FeedbackMessage message={feedback.message} tone={feedback.tone} />}
       {loading ? (
         <p>Carregando...</p>
       ) : error ? (
@@ -76,14 +88,55 @@ function AdminBloqueiosPage() {
                 <tr key={s.id}>
                   <td>{s.justificativa}</td>
                   <td>
-                    <button onClick={() => decidir(s.id, true)}>Acatar</button>{' '}
-                    <button onClick={() => decidir(s.id, false)}>Rejeitar</button>
+                    <button
+                      onClick={() => {
+                        setAvaliacao({ id: s.id, acatar: true })
+                        setParecer('')
+                      }}
+                    >
+                      Acatar
+                    </button>{' '}
+                    <button
+                      className="button-secondary"
+                      onClick={() => {
+                        setAvaliacao({ id: s.id, acatar: false })
+                        setParecer('')
+                      }}
+                    >
+                      Rejeitar
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {avaliacao && (
+        <Modal
+          title={avaliacao.acatar ? 'Acatar solicitação' : 'Rejeitar solicitação'}
+          onClose={() => setAvaliacao(null)}
+        >
+          <form className="dialog-form" onSubmit={decidir}>
+            <label>
+              Parecer
+              <textarea
+                required
+                autoFocus
+                value={parecer}
+                onChange={(event) => setParecer(event.target.value)}
+              />
+            </label>
+            <div className="toolbar">
+              <button disabled={enviando || !parecer.trim()}>
+                {enviando ? 'Enviando…' : 'Confirmar avaliação'}
+              </button>
+              <button className="button-secondary" type="button" onClick={() => setAvaliacao(null)}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </>
   )

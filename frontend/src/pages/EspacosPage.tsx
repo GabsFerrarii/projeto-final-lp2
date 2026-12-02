@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AppLink from '../routing/AppLink'
+import AsyncState from '../components/AsyncState'
 import { espacosApi, type Espaco } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
@@ -28,13 +29,7 @@ function EspacosPage() {
           <option value="LABORATORIO">Laboratório</option>
         </select>
       </div>
-      {loading ? (
-        <p>Carregando...</p>
-      ) : error ? (
-        <p className="error">{error}</p>
-      ) : espacos.length === 0 ? (
-        <p>Nenhum espaço encontrado.</p>
-      ) : (
+      <AsyncState loading={loading} error={error} isEmpty={espacos.length === 0} emptyMessage="Nenhum espaço encontrado.">
         <div className="table-wrap">
           <table>
             <thead>
@@ -61,7 +56,7 @@ function EspacosPage() {
             </tbody>
           </table>
         </div>
-      )}
+      </AsyncState>
       <AppLink className="button-link" to="/reservas/nova">
         Nova reserva
       </AppLink>

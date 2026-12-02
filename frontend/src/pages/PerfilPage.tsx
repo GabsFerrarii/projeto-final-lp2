@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { perfilApi } from '../services/api'
 import { useAuth } from '../services/AuthContext'
 import { useApiData } from '../services/useApiData'
@@ -15,7 +15,7 @@ function PerfilPage() {
   const [mensagem, setMensagem] = useState('')
   const [erroAcao, setErroAcao] = useState(false)
 
-  async function cadastrarVinculo(event: FormEvent) {
+  async function cadastrarVinculo(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
       await perfilApi.cadastrarVinculoAluno(
@@ -33,7 +33,7 @@ function PerfilPage() {
     }
   }
 
-  async function solicitarDesbloqueio(event: FormEvent) {
+  async function solicitarDesbloqueio(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
       await perfilApi.solicitarDesbloqueio(bloqueioSelecionado, justificativa.trim())

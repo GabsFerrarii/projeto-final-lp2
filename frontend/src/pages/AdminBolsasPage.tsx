@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { adminApi, espacosApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
@@ -31,7 +31,7 @@ function AdminBolsasPage() {
   const [alunoId, setAlunoId] = useState('')
   const [laboratorioId, setLaboratorioId] = useState('')
   const [mensagem, setMensagem] = useState('')
-  async function vincular(event: FormEvent) {
+  async function vincular(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
       await adminApi.vincularBolsa(alunoId, laboratorioId, new Date().toISOString().slice(0, 10))

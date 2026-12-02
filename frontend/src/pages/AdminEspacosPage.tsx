@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { espacosApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
@@ -23,7 +23,7 @@ function AdminEspacosPage() {
     setArea(e.area == null ? '' : String(e.area))
     setSom(e.possuiSistemaDeSom ?? false)
   }
-  async function cadastrar(event: FormEvent) {
+  async function cadastrar(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
       if (editando)
