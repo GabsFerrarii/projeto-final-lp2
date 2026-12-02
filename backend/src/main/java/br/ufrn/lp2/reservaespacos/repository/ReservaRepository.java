@@ -20,6 +20,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
 
     List<Reserva> findBySolicitanteIdAndSituacao(UUID solicitanteId, SituacaoReserva situacao);
 
+    List<Reserva> findBySituacaoAndFimReservaLessThanEqual(SituacaoReserva situacao, LocalDateTime fimReserva);
+
     @Query("""
         SELECT r FROM Reserva r
         WHERE r.espaco.id = :espacoId

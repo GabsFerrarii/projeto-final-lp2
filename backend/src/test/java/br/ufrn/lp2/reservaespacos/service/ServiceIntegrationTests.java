@@ -103,6 +103,56 @@ class ServiceIntegrationTests {
             () -> reservas.rejeitar(reserva.getId(), administrador.getId(), "Novamente"));
     }
 
+    @Test
+    void concluirReservaAtivaELiberaEspaco() {
+        Usuario aluno = alunoComVinculo("Aluno D", "20260005");
+        Usuario administrador = administrador("Admin D");
+        SalaDeAula sala = (SalaDeAula) espacos.cadastrar(new SalaDeAula("Sala 5", "IMD", 25, 1, 40));
+        LocalDateTime inicio = LocalDateTime.now().plusDays(1);
+        Reserva reserva = reservas.solicitar(aluno.getId(), sala.getId(), inicio, inicio.plusHours(1), 5);
+
+        assertThrows(OperacaoNaoPermitidaException.class, () -> reservas.concluir(reserva.getId()));
+
+        reservas.aprovar(reserva.getId(), administrador.getId());
+        assertTrue(espacos.buscar(sala.getId()).isReservado());
+
+        Reserva concluida = reservas.concluir(reserva.getId());
+        assertEquals(SituacaoReserva.CONCLUIDA, concluida.getSituacao());
+        assertFalse(espacos.buscar(sala.getId()).isReservado());
+        assertThrows(OperacaoNaoPermitidaException.class, () -> reservas.concluir(reserva.getId()));
+        assertThrows(RecursoNaoEncontradoException.class, () -> reservas.concluir(UUID.randomUUID()));
+    }
+
+    @Test
+    void rotinaAgendadaConcluiApenasReservasAtivasFinalizadas() {
+        Usuario aluno = alunoComVinculo("Aluno E", "20260006");
+        Usuario administrador = administrador("Admin E");
+        SalaDeAula salaFinalizada = (SalaDeAula) espacos.cadastrar(new SalaDeAula("Sala 6", "IMD", 25, 1, 40));
+        SalaDeAula salaEmAndamento = (SalaDeAula) espacos.cadastrar(new SalaDeAula("Sala 7", "IMD", 25, 1, 40));
+
+        LocalDateTime agora = LocalDateTime.now();
+        Reserva finalizada = reservas.solicitar(
+            aluno.getId(), salaFinalizada.getId(), agora.minusHours(3), agora.minusHours(1), 5);
+        reservas.aprovar(finalizada.getId(), administrador.getId());
+
+        Reserva emAndamento = reservas.solicitar(
+            aluno.getId(), salaEmAndamento.getId(), agora.minusMinutes(10), agora.plusHours(2), 5);
+        reservas.aprovar(emAndamento.getId(), administrador.getId());
+
+        Reserva emAnaliseExpirada = reservas.solicitar(
+            aluno.getId(), salaEmAndamento.getId(), agora.minusHours(4), agora.minusHours(2), 5);
+
+        reservas.concluirReservasFinalizadas();
+
+        assertEquals(SituacaoReserva.CONCLUIDA, reservas.buscar(finalizada.getId()).getSituacao());
+        assertFalse(espacos.buscar(salaFinalizada.getId()).isReservado());
+
+        assertEquals(SituacaoReserva.ATIVA, reservas.buscar(emAndamento.getId()).getSituacao());
+        assertTrue(espacos.buscar(salaEmAndamento.getId()).isReservado());
+
+        assertEquals(SituacaoReserva.EM_ANALISE, reservas.buscar(emAnaliseExpirada.getId()).getSituacao());
+    }
+
     private Usuario alunoComVinculo(String nome, String matricula) {
         Usuario aluno = usuarios.cadastrar(nome, "senha");
         usuarios.cadastrarVinculoAluno(aluno.getId(), matricula, LocalDate.now());

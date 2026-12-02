@@ -111,6 +111,9 @@ public class Reserva {
     }
 
     public void concluir() {
+        if (this.situacao != SituacaoReserva.ATIVA) {
+            throw new IllegalStateException("Apenas reservas ativas podem ser concluidas");
+        }
         this.situacao = SituacaoReserva.CONCLUIDA;
         this.espaco.liberarEspaco();
     }

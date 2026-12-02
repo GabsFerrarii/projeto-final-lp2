@@ -130,6 +130,27 @@ class DomainAlignmentTests {
     }
 
     @Test
+    void concluirRequiresAtivaAndLiberatesEspaco() {
+        Usuario professor = new Usuario("Prof Concluir", "123");
+        professor.getVinculos().add(new VinculoProfessor(professor, "1002", LocalDate.now()));
+        SalaDeAula sala = new SalaDeAula("Sala 106", "DIMAp", 35, 1, 55);
+
+        Reserva emAnalise = professor.solicitarReserva(sala);
+        assertThrows(IllegalStateException.class, emAnalise::concluir);
+
+        Usuario adminUser = new Usuario("Admin", "admin");
+        PerfilAdministrador admin = new PerfilAdministrador(adminUser, LocalDate.now());
+        adminUser.setPerfilAdministrador(admin);
+        admin.aprovarSolicitacao(emAnalise);
+        assertTrue(sala.isReservado());
+
+        emAnalise.concluir();
+        assertEquals(SituacaoReserva.CONCLUIDA, emAnalise.getSituacao());
+        assertFalse(sala.isReservado());
+        assertThrows(IllegalStateException.class, emAnalise::concluir);
+    }
+
+    @Test
     void reservaDoesNotExposeSetSituacao() {
         assertThrows(NoSuchMethodException.class,
             () -> Reserva.class.getMethod("setSituacao", SituacaoReserva.class));
