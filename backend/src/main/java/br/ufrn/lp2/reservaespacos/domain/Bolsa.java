@@ -45,9 +45,6 @@ public class Bolsa {
 
     public void inativar() {
         this.ativo = false;
-        if (dataFim == null) {
-            this.dataFim = LocalDate.now();
-        }
     }
 
     public UUID getId() {
