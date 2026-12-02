@@ -36,7 +36,8 @@ public class SolicitacaoDesbloqueioController {
     public record AvaliarSolicitacaoDesbloqueioRequest(
         UUID administradorId,
         Boolean acatar,
-        String parecer
+        String parecer,
+        Integer diasPenalidade
     ) {
     }
 
@@ -44,6 +45,7 @@ public class SolicitacaoDesbloqueioController {
         UUID id,
         UUID bloqueioId,
         StatusBloqueio statusBloqueio,
+        Integer prazoPenalidadeDias,
         UUID usuarioId,
         String usuarioNome,
         String justificativa,
@@ -68,6 +70,7 @@ public class SolicitacaoDesbloqueioController {
                 solicitacao.getId(),
                 solicitacao.getBloqueio().getId(),
                 solicitacao.getBloqueio().getStatus(),
+                solicitacao.getBloqueio().getPrazoPenalidadeDias(),
                 solicitacao.getBloqueio().getUsuario().getId(),
                 solicitacao.getBloqueio().getUsuario().getNome(),
                 solicitacao.getJustificativa(),
@@ -127,7 +130,8 @@ public class SolicitacaoDesbloqueioController {
             id,
             request.administradorId(),
             request.acatar(),
-            request.parecer()
+            request.parecer(),
+            request.diasPenalidade()
         );
         return SolicitacaoDesbloqueioResponse.from(avaliada);
     }
