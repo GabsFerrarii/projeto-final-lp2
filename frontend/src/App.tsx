@@ -19,7 +19,9 @@ import NotFoundPage from './pages/NotFoundPage'
 import './App.css'
 
 function Redirect({ to }: { to: string }) {
-  useEffect(() => { navigate(to) }, [to])
+  useEffect(() => {
+    navigate(to)
+  }, [to])
   return null
 }
 
@@ -34,23 +36,42 @@ function App() {
   if (pathname.startsWith('/admin/') && usuario?.permissao !== 'ADMINISTRADOR') {
     return <Redirect to="/espacos" />
   }
-  const page = pathname === '/login' ? { title: 'Login', content: <LoginPage /> }
-    : pathname === '/' || pathname === '/espacos' ? { title: 'Espaços', content: <EspacosPage /> }
-    : pathname.startsWith('/espacos/') ? { title: 'Detalhes do espaço', content: <EspacoDetalhePage id={pathname.slice('/espacos/'.length)} /> }
-    : pathname === '/reservas/nova' ? { title: 'Nova reserva', content: <NovaReservaPage /> }
-    : pathname === '/reservas/minhas' || pathname === '/reservas' ? { title: 'Minhas reservas', content: <MinhasReservasPage /> }
-    : pathname === '/perfil' ? { title: 'Meu perfil', content: <PerfilPage /> }
-    : pathname === '/admin/reservas' ? { title: 'Reservas', content: <AdminReservasPage /> }
-    : pathname === '/admin/espacos' ? { title: 'Espaços', content: <AdminEspacosPage /> }
-    : pathname === '/admin/usuarios' ? { title: 'Usuários', content: <AdminUsuariosPage /> }
-    : pathname === '/admin/bolsas' ? { title: 'Bolsas', content: <AdminBolsasPage /> }
-    : pathname === '/admin/bloqueios' ? { title: 'Bloqueios', content: <AdminBloqueiosPage /> }
-    : { title: 'Página não encontrada', content: <NotFoundPage /> }
-  return <AppLayout title={page.title}>
-    {pathname.startsWith('/admin/') && usuario?.permissao === 'ADMINISTRADOR'
-      ? <AdminNavigation path={pathname}>{page.content}</AdminNavigation>
-      : page.content}
-  </AppLayout>
+  const page =
+    pathname === '/login'
+      ? { title: 'Login', content: <LoginPage /> }
+      : pathname === '/' || pathname === '/espacos'
+        ? { title: 'Espaços', content: <EspacosPage /> }
+        : pathname.startsWith('/espacos/')
+          ? {
+              title: 'Detalhes do espaço',
+              content: <EspacoDetalhePage id={pathname.slice('/espacos/'.length)} />,
+            }
+          : pathname === '/reservas/nova'
+            ? { title: 'Nova reserva', content: <NovaReservaPage /> }
+            : pathname === '/reservas/minhas' || pathname === '/reservas'
+              ? { title: 'Minhas reservas', content: <MinhasReservasPage /> }
+              : pathname === '/perfil'
+                ? { title: 'Meu perfil', content: <PerfilPage /> }
+                : pathname === '/admin/reservas'
+                  ? { title: 'Reservas', content: <AdminReservasPage /> }
+                  : pathname === '/admin/espacos'
+                    ? { title: 'Espaços', content: <AdminEspacosPage /> }
+                    : pathname === '/admin/usuarios'
+                      ? { title: 'Usuários', content: <AdminUsuariosPage /> }
+                      : pathname === '/admin/bolsas'
+                        ? { title: 'Bolsas', content: <AdminBolsasPage /> }
+                        : pathname === '/admin/bloqueios'
+                          ? { title: 'Bloqueios', content: <AdminBloqueiosPage /> }
+                          : { title: 'Página não encontrada', content: <NotFoundPage /> }
+  return (
+    <AppLayout title={page.title}>
+      {pathname.startsWith('/admin/') && usuario?.permissao === 'ADMINISTRADOR' ? (
+        <AdminNavigation path={pathname}>{page.content}</AdminNavigation>
+      ) : (
+        page.content
+      )}
+    </AppLayout>
+  )
 }
 
 export default App

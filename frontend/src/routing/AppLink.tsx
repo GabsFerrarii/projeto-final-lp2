@@ -16,7 +16,8 @@ function AppLink({ to, onClick, ...props }: AppLinkProps) {
       event.altKey ||
       props.target === '_blank' ||
       window.location.pathname === to
-    ) return
+    )
+      return
 
     event.preventDefault()
     window.history.pushState(null, '', to)

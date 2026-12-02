@@ -10,13 +10,16 @@ const modulos = [
 ] as const
 
 export default function AdminNavigation({ path, children }: { path: string; children: ReactNode }) {
-  return <div className="admin-layout">
-    <nav className="admin-menu" aria-label="Módulos administrativos">
-      {modulos.map(([to, label]) =>
-        <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>
-          {label}
-        </AppLink>)}
-    </nav>
-    <div className="admin-content">{children}</div>
-  </div>
+  return (
+    <div className="admin-layout">
+      <nav className="admin-menu" aria-label="Módulos administrativos">
+        {modulos.map(([to, label]) => (
+          <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>
+            {label}
+          </AppLink>
+        ))}
+      </nav>
+      <div className="admin-content">{children}</div>
+    </div>
+  )
 }

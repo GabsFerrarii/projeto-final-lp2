@@ -6,7 +6,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, atualizar] = useState<Usuario | null>(null)
   const [carregando, setCarregando] = useState(true)
   useEffect(() => {
-    authApi.me().then(atualizar).catch(() => atualizar(null)).finally(() => setCarregando(false))
+    authApi
+      .me()
+      .then(atualizar)
+      .catch(() => atualizar(null))
+      .finally(() => setCarregando(false))
   }, [])
   useEffect(() => {
     const expired = () => atualizar(null)
@@ -17,5 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authApi.logout()
     atualizar(null)
   }
-  return <Context.Provider value={{ usuario, carregando, atualizar, sair }}>{children}</Context.Provider>
+  return (
+    <Context.Provider value={{ usuario, carregando, atualizar, sair }}>{children}</Context.Provider>
+  )
 }
