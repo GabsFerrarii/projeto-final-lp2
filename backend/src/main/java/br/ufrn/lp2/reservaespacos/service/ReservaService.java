@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -106,6 +107,30 @@ public class ReservaService {
         return reservas.save(reserva);
     }
 
+    @Transactional
+    public Reserva concluir(UUID reservaId) {
+        Reserva reserva = buscar(reservaId);
+        exigirAtiva(reserva);
+        reserva.concluir();
+        return reservas.save(reserva);
+    }
+
+    @Scheduled(
+        fixedDelayString = "${reserva.encerramento.intervalo-ms:60000}",
+        initialDelayString = "${reserva.encerramento.atraso-inicial-ms:60000}"
+    )
+    @Transactional
+    public void concluirReservasFinalizadas() {
+        List<Reserva> finalizadas = reservas.findBySituacaoAndFimReservaLessThanEqual(
+            SituacaoReserva.ATIVA,
+            LocalDateTime.now()
+        );
+        for (Reserva reserva : finalizadas) {
+            reserva.concluir();
+        }
+        reservas.saveAll(finalizadas);
+    }
+
     private PerfilAdministrador buscarAdministrador(UUID usuarioId) {
         Usuario usuario = usuarios.findById(usuarioId)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
@@ -118,6 +143,12 @@ public class ReservaService {
     private void exigirEmAnalise(Reserva reserva) {
         if (reserva.getSituacao() != SituacaoReserva.EM_ANALISE) {
             throw new OperacaoNaoPermitidaException("A reserva nao esta em analise");
+        }
+    }
+
+    private void exigirAtiva(Reserva reserva) {
+        if (reserva.getSituacao() != SituacaoReserva.ATIVA) {
+            throw new OperacaoNaoPermitidaException("Apenas reservas ativas podem ser concluidas");
         }
     }
 

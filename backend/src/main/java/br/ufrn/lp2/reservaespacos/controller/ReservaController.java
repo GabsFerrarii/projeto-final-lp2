@@ -135,4 +135,9 @@ public class ReservaController {
         }
         return ReservaResponse.from(reservaService.cancelar(id, request.usuarioId()));
     }
+
+    @PostMapping("/{id}/concluir")
+    public ReservaResponse concluir(@PathVariable UUID id) {
+        return ReservaResponse.from(reservaService.concluir(id));
+    }
 }
