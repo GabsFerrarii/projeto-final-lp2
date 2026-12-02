@@ -2,6 +2,7 @@ package br.ufrn.lp2.reservaespacos.controller;
 
 import br.ufrn.lp2.reservaespacos.domain.Bolsa;
 import br.ufrn.lp2.reservaespacos.service.BolsaService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class BolsaController {
 
     private final BolsaService bolsaService;
+    private final UsuarioAtual atual;
 
-    public BolsaController(BolsaService bolsaService) {
+    public BolsaController(BolsaService bolsaService, UsuarioAtual atual) {
         this.bolsaService = bolsaService;
+        this.atual = atual;
     }
 
     public record VincularBolsaRequest(
@@ -64,6 +67,7 @@ public class BolsaController {
 
     @GetMapping
     public List<BolsaResponse> listarAtivas() {
+        atual.exigirAdmin();
         return bolsaService.listarAtivas().stream()
             .map(BolsaResponse::from)
             .toList();
@@ -71,17 +75,18 @@ public class BolsaController {
 
     @GetMapping("/{id}")
     public BolsaResponse buscar(@PathVariable UUID id) {
+        atual.exigirAdmin();
         return BolsaResponse.from(bolsaService.buscar(id));
     }
 
     @PostMapping
     public ResponseEntity<BolsaResponse> vincular(@RequestBody VincularBolsaRequest request) {
-        if (request == null || request.administradorId() == null
-            || request.alunoId() == null || request.laboratorioId() == null) {
-            throw new IllegalArgumentException("Administrador, aluno e laboratorio sao obrigatorios");
+        atual.exigirAdmin();
+        if (request == null || request.alunoId() == null || request.laboratorioId() == null) {
+            throw new IllegalArgumentException("Aluno e laboratorio sao obrigatorios");
         }
         Bolsa bolsa = bolsaService.vincular(
-            request.administradorId(),
+            atual.id(),
             request.alunoId(),
             request.laboratorioId(),
             request.dataInicio(),
@@ -92,10 +97,8 @@ public class BolsaController {
 
     @PostMapping("/{id}/inativar")
     public BolsaResponse inativar(@PathVariable UUID id, @RequestBody InativarBolsaRequest request) {
-        if (request == null || request.administradorId() == null) {
-            throw new IllegalArgumentException("Administrador executor e obrigatorio");
-        }
-        return BolsaResponse.from(bolsaService.inativar(id, request.administradorId()));
+        atual.exigirAdmin();
+        return BolsaResponse.from(bolsaService.inativar(id, atual.id()));
     }
 }
 

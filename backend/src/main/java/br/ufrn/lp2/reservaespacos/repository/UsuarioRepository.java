@@ -10,6 +10,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     Optional<Usuario> findByNome(String nome);
 
+    Optional<Usuario> findByLogin(String login);
+
+    boolean existsByLogin(String login);
+
     List<Usuario> findByNomeContainingIgnoreCase(String nome);
 
     List<Usuario> findByPerfilAdministradorAtivoTrue();

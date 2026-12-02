@@ -29,7 +29,7 @@ class ServiceIntegrationTests {
 
     @Test
     void cadastraUsuarioVinculoEEspaco() {
-        Usuario usuario = usuarios.cadastrar("Aluno", "senha");
+        Usuario usuario = usuarios.cadastrar("Aluno", "senha1234");
         assertFalse(usuarios.possuiVinculoAtivo(usuario.getId()));
         usuarios.cadastrarVinculoAluno(usuario.getId(), "20260001", LocalDate.now());
         assertTrue(usuarios.possuiVinculoAtivo(usuario.getId()));
@@ -187,13 +187,13 @@ class ServiceIntegrationTests {
     }
 
     private Usuario alunoComVinculo(String nome, String matricula) {
-        Usuario aluno = usuarios.cadastrar(nome, "senha");
+        Usuario aluno = usuarios.cadastrar(nome, "senha1234");
         usuarios.cadastrarVinculoAluno(aluno.getId(), matricula, LocalDate.now());
         return aluno;
     }
 
     private Usuario administrador(String nome) {
-        Usuario administrador = usuarios.cadastrar(nome, "senha");
+        Usuario administrador = usuarios.cadastrar(nome, "senha1234");
         administrador.setPerfilAdministrador(new PerfilAdministrador(administrador, LocalDate.now()));
         return usuarioRepository.save(administrador);
     }

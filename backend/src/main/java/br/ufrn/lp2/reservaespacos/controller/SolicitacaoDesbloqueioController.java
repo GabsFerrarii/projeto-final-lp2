@@ -4,6 +4,7 @@ import br.ufrn.lp2.reservaespacos.domain.SituacaoSolicitacao;
 import br.ufrn.lp2.reservaespacos.domain.SolicitacaoDesbloqueio;
 import br.ufrn.lp2.reservaespacos.domain.StatusBloqueio;
 import br.ufrn.lp2.reservaespacos.service.SolicitacaoDesbloqueioService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -21,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class SolicitacaoDesbloqueioController {
 
     private final SolicitacaoDesbloqueioService solicitacaoService;
+    private final UsuarioAtual atual;
 
-    public SolicitacaoDesbloqueioController(SolicitacaoDesbloqueioService solicitacaoService) {
+    public SolicitacaoDesbloqueioController(SolicitacaoDesbloqueioService solicitacaoService, UsuarioAtual atual) {
         this.solicitacaoService = solicitacaoService;
+        this.atual = atual;
     }
 
     public record CriarSolicitacaoDesbloqueioRequest(
@@ -86,11 +89,14 @@ public class SolicitacaoDesbloqueioController {
 
     @GetMapping("/{id}")
     public SolicitacaoDesbloqueioResponse buscar(@PathVariable UUID id) {
-        return SolicitacaoDesbloqueioResponse.from(solicitacaoService.buscar(id));
+        SolicitacaoDesbloqueio solicitacao = solicitacaoService.buscar(id);
+        atual.exigirProprioOuAdmin(solicitacao.getBloqueio().getUsuario().getId());
+        return SolicitacaoDesbloqueioResponse.from(solicitacao);
     }
 
     @GetMapping("/pendentes")
     public List<SolicitacaoDesbloqueioResponse> listarPendentes() {
+        atual.exigirAdmin();
         return solicitacaoService.listarPendentes().stream()
             .map(SolicitacaoDesbloqueioResponse::from)
             .toList();
@@ -98,6 +104,7 @@ public class SolicitacaoDesbloqueioController {
 
     @GetMapping("/usuario/{usuarioId}")
     public List<SolicitacaoDesbloqueioResponse> listarPorUsuario(@PathVariable UUID usuarioId) {
+        atual.exigirProprioOuAdmin(usuarioId);
         return solicitacaoService.listarPorUsuario(usuarioId).stream()
             .map(SolicitacaoDesbloqueioResponse::from)
             .toList();
@@ -107,11 +114,11 @@ public class SolicitacaoDesbloqueioController {
     public ResponseEntity<SolicitacaoDesbloqueioResponse> solicitar(
         @RequestBody CriarSolicitacaoDesbloqueioRequest request
     ) {
-        if (request.usuarioId() == null || request.bloqueioId() == null) {
-            throw new IllegalArgumentException("Usuario e bloqueio sao obrigatorios");
+        if (request.bloqueioId() == null) {
+            throw new IllegalArgumentException("Bloqueio e obrigatorio");
         }
         SolicitacaoDesbloqueio criada = solicitacaoService.solicitar(
-            request.usuarioId(),
+            atual.id(),
             request.bloqueioId(),
             request.justificativa()
         );
@@ -123,12 +130,13 @@ public class SolicitacaoDesbloqueioController {
         @PathVariable UUID id,
         @RequestBody AvaliarSolicitacaoDesbloqueioRequest request
     ) {
-        if (request.administradorId() == null || request.acatar() == null) {
-            throw new IllegalArgumentException("Administrador e decisao de avaliacao sao obrigatorios");
+        atual.exigirAdmin();
+        if (request.acatar() == null) {
+            throw new IllegalArgumentException("Decisao de avaliacao e obrigatoria");
         }
         SolicitacaoDesbloqueio avaliada = solicitacaoService.avaliar(
             id,
-            request.administradorId(),
+            atual.id(),
             request.acatar(),
             request.parecer(),
             request.diasPenalidade()

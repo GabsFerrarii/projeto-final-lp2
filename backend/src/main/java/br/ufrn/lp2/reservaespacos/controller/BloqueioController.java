@@ -3,6 +3,7 @@ package br.ufrn.lp2.reservaespacos.controller;
 import br.ufrn.lp2.reservaespacos.domain.Bloqueio;
 import br.ufrn.lp2.reservaespacos.domain.StatusBloqueio;
 import br.ufrn.lp2.reservaespacos.service.BloqueioService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -20,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class BloqueioController {
 
     private final BloqueioService bloqueioService;
+    private final UsuarioAtual atual;
 
-    public BloqueioController(BloqueioService bloqueioService) {
+    public BloqueioController(BloqueioService bloqueioService, UsuarioAtual atual) {
         this.bloqueioService = bloqueioService;
+        this.atual = atual;
     }
 
     public record RegistrarNaoComparecimentoRequest(UUID reservaId) {
@@ -61,11 +64,14 @@ public class BloqueioController {
 
     @GetMapping("/{id}")
     public BloqueioResponse buscar(@PathVariable UUID id) {
-        return BloqueioResponse.from(bloqueioService.buscar(id));
+        Bloqueio bloqueio = bloqueioService.buscar(id);
+        atual.exigirProprioOuAdmin(bloqueio.getUsuario().getId());
+        return BloqueioResponse.from(bloqueio);
     }
 
     @GetMapping("/usuario/{usuarioId}")
     public List<BloqueioResponse> listarPorUsuario(@PathVariable UUID usuarioId) {
+        atual.exigirProprioOuAdmin(usuarioId);
         return bloqueioService.listarPorUsuario(usuarioId).stream()
             .map(BloqueioResponse::from)
             .toList();
@@ -73,6 +79,7 @@ public class BloqueioController {
 
     @GetMapping("/usuario/{usuarioId}/status")
     public StatusBloqueioUsuarioResponse estaBloqueado(@PathVariable UUID usuarioId) {
+        atual.exigirProprioOuAdmin(usuarioId);
         return new StatusBloqueioUsuarioResponse(usuarioId, bloqueioService.estaBloqueado(usuarioId));
     }
 
@@ -80,6 +87,7 @@ public class BloqueioController {
     public ResponseEntity<BloqueioResponse> registrarNaoComparecimento(
         @RequestBody RegistrarNaoComparecimentoRequest request
     ) {
+        atual.exigirAdmin();
         if (request.reservaId() == null) {
             throw new IllegalArgumentException("Reserva e obrigatoria");
         }

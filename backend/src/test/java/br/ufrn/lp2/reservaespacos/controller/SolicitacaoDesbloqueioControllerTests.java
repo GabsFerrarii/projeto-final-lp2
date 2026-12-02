@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:solicitacao-controller-test;DB_CLOSE_DELAY=-1",
@@ -62,15 +65,15 @@ class SolicitacaoDesbloqueioControllerTests {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).apply(springSecurity()).build();
     }
 
     @Test
     void postAvaliarAplicaDiasPenalidadeCustomizadoQuandoInformado() throws Exception {
-        Usuario aluno = usuarioService.cadastrar("Aluno Penalidade", "senha");
+        Usuario aluno = usuarioService.cadastrar("Aluno Penalidade", "senha1234");
         usuarioService.cadastrarVinculoAluno(aluno.getId(), "20269902", LocalDate.now());
 
-        Usuario admin = usuarioService.cadastrar("Admin Penalidade", "senha");
+        Usuario admin = usuarioService.cadastrar("Admin Penalidade", "senha1234");
         admin.setPerfilAdministrador(new PerfilAdministrador(admin, LocalDate.now()));
         usuarioRepository.save(admin);
 
@@ -95,6 +98,7 @@ class SolicitacaoDesbloqueioControllerTests {
             """.formatted(admin.getId());
 
         mockMvc.perform(post("/api/solicitacoes-desbloqueio/{id}/avaliar", solicitacao.getId())
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyInvalido))
             .andExpect(status().isBadRequest());
@@ -109,6 +113,7 @@ class SolicitacaoDesbloqueioControllerTests {
             """.formatted(admin.getId());
 
         mockMvc.perform(post("/api/solicitacoes-desbloqueio/{id}/avaliar", solicitacao.getId())
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyCustomizado))
             .andExpect(status().isOk())
@@ -121,10 +126,10 @@ class SolicitacaoDesbloqueioControllerTests {
 
     @Test
     void postAvaliarSemDiasPenalidadeAplicaPrazoPadrao() throws Exception {
-        Usuario aluno = usuarioService.cadastrar("Aluno Padrao", "senha");
+        Usuario aluno = usuarioService.cadastrar("Aluno Padrao", "senha1234");
         usuarioService.cadastrarVinculoAluno(aluno.getId(), "20269903", LocalDate.now());
 
-        Usuario admin = usuarioService.cadastrar("Admin Padrao", "senha");
+        Usuario admin = usuarioService.cadastrar("Admin Padrao", "senha1234");
         admin.setPerfilAdministrador(new PerfilAdministrador(admin, LocalDate.now()));
         usuarioRepository.save(admin);
 
@@ -148,6 +153,7 @@ class SolicitacaoDesbloqueioControllerTests {
             """.formatted(admin.getId());
 
         mockMvc.perform(post("/api/solicitacoes-desbloqueio/{id}/avaliar", solicitacao.getId())
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyPadrao))
             .andExpect(status().isOk())

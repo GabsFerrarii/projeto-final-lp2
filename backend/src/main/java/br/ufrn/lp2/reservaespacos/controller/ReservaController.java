@@ -3,6 +3,7 @@ package br.ufrn.lp2.reservaespacos.controller;
 import br.ufrn.lp2.reservaespacos.domain.Reserva;
 import br.ufrn.lp2.reservaespacos.domain.SituacaoReserva;
 import br.ufrn.lp2.reservaespacos.service.ReservaService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -20,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReservaController {
 
     private final ReservaService reservaService;
+    private final UsuarioAtual atual;
 
-    public ReservaController(ReservaService reservaService) {
+    public ReservaController(ReservaService reservaService, UsuarioAtual atual) {
         this.reservaService = reservaService;
+        this.atual = atual;
     }
 
     public record SolicitarReservaRequest(
@@ -73,11 +76,14 @@ public class ReservaController {
 
     @GetMapping("/{id}")
     public ReservaResponse buscar(@PathVariable UUID id) {
-        return ReservaResponse.from(reservaService.buscar(id));
+        Reserva reserva = reservaService.buscar(id);
+        atual.exigirProprioOuAdmin(reserva.getSolicitante().getId());
+        return ReservaResponse.from(reserva);
     }
 
     @GetMapping("/em-analise")
     public List<ReservaResponse> listarEmAnalise() {
+        atual.exigirAdmin();
         return reservaService.listarEmAnalise().stream()
             .map(ReservaResponse::from)
             .toList();
@@ -85,6 +91,7 @@ public class ReservaController {
 
     @GetMapping("/usuario/{usuarioId}")
     public List<ReservaResponse> listarPorUsuario(@PathVariable UUID usuarioId) {
+        atual.exigirProprioOuAdmin(usuarioId);
         return reservaService.listarPorUsuario(usuarioId).stream()
             .map(ReservaResponse::from)
             .toList();
@@ -92,6 +99,7 @@ public class ReservaController {
 
     @GetMapping("/espaco/{espacoId}")
     public List<ReservaResponse> listarPorEspaco(@PathVariable UUID espacoId) {
+        atual.exigirAdmin();
         return reservaService.listarPorEspaco(espacoId).stream()
             .map(ReservaResponse::from)
             .toList();
@@ -99,11 +107,11 @@ public class ReservaController {
 
     @PostMapping
     public ResponseEntity<ReservaResponse> solicitar(@RequestBody SolicitarReservaRequest request) {
-        if (request.usuarioId() == null || request.espacoId() == null || request.qtdPessoas() == null) {
-            throw new IllegalArgumentException("Usuario, espaco e quantidade de pessoas sao obrigatorios");
+        if (request.espacoId() == null || request.qtdPessoas() == null) {
+            throw new IllegalArgumentException("Espaco e quantidade de pessoas sao obrigatorios");
         }
         Reserva criada = reservaService.solicitar(
-            request.usuarioId(),
+            atual.id(),
             request.espacoId(),
             request.inicioReserva(),
             request.fimReserva(),
@@ -114,30 +122,25 @@ public class ReservaController {
 
     @PostMapping("/{id}/aprovar")
     public ReservaResponse aprovar(@PathVariable UUID id, @RequestBody AprovarReservaRequest request) {
-        if (request.administradorId() == null) {
-            throw new IllegalArgumentException("Administrador e obrigatorio");
-        }
-        return ReservaResponse.from(reservaService.aprovar(id, request.administradorId()));
+        atual.exigirAdmin();
+        return ReservaResponse.from(reservaService.aprovar(id, atual.id()));
     }
 
     @PostMapping("/{id}/rejeitar")
     public ReservaResponse rejeitar(@PathVariable UUID id, @RequestBody RejeitarReservaRequest request) {
-        if (request.administradorId() == null) {
-            throw new IllegalArgumentException("Administrador e obrigatorio");
-        }
-        return ReservaResponse.from(reservaService.rejeitar(id, request.administradorId(), request.motivo()));
+        atual.exigirAdmin();
+        return ReservaResponse.from(reservaService.rejeitar(id, atual.id(), request.motivo()));
     }
 
     @PostMapping("/{id}/cancelar")
     public ReservaResponse cancelar(@PathVariable UUID id, @RequestBody CancelarReservaRequest request) {
-        if (request.usuarioId() == null) {
-            throw new IllegalArgumentException("Usuario e obrigatorio");
-        }
-        return ReservaResponse.from(reservaService.cancelar(id, request.usuarioId()));
+        atual.exigirProprioOuAdmin(reservaService.buscar(id).getSolicitante().getId());
+        return ReservaResponse.from(reservaService.cancelar(id, atual.id()));
     }
 
     @PostMapping("/{id}/concluir")
     public ReservaResponse concluir(@PathVariable UUID id) {
+        atual.exigirAdmin();
         return ReservaResponse.from(reservaService.concluir(id));
     }
 }

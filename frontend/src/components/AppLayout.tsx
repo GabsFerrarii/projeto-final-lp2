@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import ApiStatus from './ApiStatus'
 import AppLink from '../routing/AppLink'
+import { useAuth } from '../services/AuthContext'
+import { navigate } from '../routing/navigate'
 
 const navigation = [
   { to: '/espacos', label: 'Espaços' },
   { to: '/reservas/nova', label: 'Nova reserva' },
-  { to: '/reservas', label: 'Minhas reservas' },
-  { to: '/admin', label: 'Administração' },
-  { to: '/login', label: 'Login' },
+  { to: '/reservas/minhas', label: 'Minhas reservas' },
+  { to: '/perfil', label: 'Meu perfil' },
 ]
 
 type AppLayoutProps = {
@@ -17,6 +18,7 @@ type AppLayoutProps = {
 
 function AppLayout({ title, children }: AppLayoutProps) {
   const pathname = window.location.pathname
+  const { usuario, sair } = useAuth()
 
   return (
     <div className="site-shell">
@@ -27,7 +29,7 @@ function AppLayout({ title, children }: AppLayoutProps) {
             <span>Sistema de Reserva de Espaços Universitários</span>
           </AppLink>
           <nav className="site-nav" aria-label="Navegação principal">
-            {navigation.map(({ to, label }) => (
+            {usuario && navigation.map(({ to, label }) => (
               <AppLink
                 key={to}
                 className="nav-link"
@@ -37,6 +39,8 @@ function AppLayout({ title, children }: AppLayoutProps) {
                 {label}
               </AppLink>
             ))}
+            {usuario?.permissao === 'ADMINISTRADOR' && <AppLink className="nav-link" to="/admin/reservas">Administração</AppLink>}
+            {usuario && <button className="nav-link nav-button" onClick={() => sair().then(() => navigate('/login'))}>Sair</button>}
           </nav>
         </div>
       </header>

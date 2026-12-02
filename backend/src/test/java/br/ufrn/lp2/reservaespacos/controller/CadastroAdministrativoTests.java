@@ -30,6 +30,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:cadastro-admin-test;DB_CLOSE_DELAY=-1",
@@ -61,20 +64,39 @@ class CadastroAdministrativoTests {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).apply(springSecurity()).build();
+    }
+
+    @Test
+    void apenasAdminCadastraUsuarioComLoginGerado() throws Exception {
+        Usuario admin = criarAdmin("Admin Cadastro");
+        Usuario comum = usuarioService.cadastrar("Usuario Comum Cadastro", "senha1234");
+        String body = "{\"nome\":\"Sérgio Victor dos Santos\",\"senha\":\"senha1234\",\"login\":\"admin\"}";
+
+        mockMvc.perform(post("/api/usuarios").with(user(comum.getLogin()).roles("USUARIO"))
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/usuarios").with(user(admin.getLogin()).roles("ADMIN"))
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.login").value("sergio.santos"))
+            .andExpect(jsonPath("$.administradorAtivo").value(false))
+            .andExpect(jsonPath("$.senha").doesNotExist());
     }
 
     @Test
     void adminNomeiaNovoAdminEReativaPerfilRevogadoSemViolarUnicidade() throws Exception {
         Usuario admin = criarAdmin("Admin Principal");
-        Usuario comum = usuarioService.cadastrar("Usuario Comum", "senha");
+        Usuario comum = usuarioService.cadastrar("Usuario Comum", "senha1234");
 
         mockMvc.perform(post("/api/usuarios/{id}/administrador", comum.getId())
+                .with(user(comum.getLogin()).roles("USUARIO")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + comum.getId() + "\"}"))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(post("/api/usuarios/{id}/administrador", comum.getId())
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + admin.getId() + "\"}"))
                 .andExpect(status().isOk())
@@ -90,6 +112,7 @@ class CadastroAdministrativoTests {
         assertFalse(usuarioService.buscar(comum.getId()).estaAtivoComoAdmin());
 
         mockMvc.perform(post("/api/usuarios/{id}/administrador", comum.getId())
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + admin.getId() + "\"}"))
                 .andExpect(status().isOk())
@@ -102,7 +125,7 @@ class CadastroAdministrativoTests {
     @Test
     void adminVinculaBolsaInativaEReativaSemDuplicarAlunoId() throws Exception {
         Usuario admin = criarAdmin("Admin Bolsas");
-        Usuario usuarioAluno = usuarioService.cadastrar("Aluno Bolsista", "senha");
+        Usuario usuarioAluno = usuarioService.cadastrar("Aluno Bolsista", "senha1234");
         VinculoAluno vinculoAluno = usuarioService.cadastrarVinculoAluno(
                 usuarioAluno.getId(), "20261111", LocalDate.now());
         Laboratorio lab1 = (Laboratorio) espacoService.cadastrar(
@@ -120,6 +143,7 @@ class CadastroAdministrativoTests {
                 """.formatted(admin.getId(), vinculoAluno.getId(), lab1.getId(), LocalDate.now());
 
         mockMvc.perform(post("/api/bolsas")
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyLab1))
                 .andExpect(status().isCreated())
@@ -132,11 +156,12 @@ class CadastroAdministrativoTests {
 
         assertTrue(lab1.podeSerReservadoPor(usuarioService.buscar(usuarioAluno.getId())));
 
-        mockMvc.perform(get("/api/bolsas"))
+        mockMvc.perform(get("/api/bolsas").with(user(admin.getLogin()).roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(bolsaId.toString()));
 
         mockMvc.perform(post("/api/bolsas/{id}/inativar", bolsaId)
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + admin.getId() + "\"}"))
                 .andExpect(status().isOk())
@@ -155,6 +180,7 @@ class CadastroAdministrativoTests {
                 """.formatted(admin.getId(), vinculoAluno.getId(), lab2.getId(), LocalDate.now());
 
         mockMvc.perform(post("/api/bolsas")
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyLab2))
                 .andExpect(status().isCreated())
@@ -169,7 +195,7 @@ class CadastroAdministrativoTests {
     @Test
     void adminAssociaLaboratorioAoVinculoProfessorDeFormaIdempotente() throws Exception {
         Usuario admin = criarAdmin("Admin Labs");
-        Usuario usuarioProfessor = usuarioService.cadastrar("Professor X", "senha");
+        Usuario usuarioProfessor = usuarioService.cadastrar("Professor X", "senha1234");
         usuarioService.cadastrarVinculoProfessor(
                 usuarioProfessor.getId(), "PROF-001", LocalDate.now());
         Laboratorio lab = (Laboratorio) espacoService.cadastrar(
@@ -181,12 +207,14 @@ class CadastroAdministrativoTests {
                 + "/vinculos/professor/laboratorios/" + lab.getId();
 
         mockMvc.perform(post(url)
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + admin.getId() + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tipo").value("PROFESSOR"));
 
         mockMvc.perform(post(url)
+                .with(user(admin.getLogin()).roles("ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"administradorId\":\"" + admin.getId() + "\"}"))
                 .andExpect(status().isOk());
@@ -199,7 +227,7 @@ class CadastroAdministrativoTests {
     }
 
     private Usuario criarAdmin(String nome) {
-        Usuario admin = usuarioService.cadastrar(nome, "senha");
+        Usuario admin = usuarioService.cadastrar(nome, "senha1234");
         admin.setPerfilAdministrador(new PerfilAdministrador(admin, LocalDate.now()));
         return usuarioRepository.save(admin);
     }
