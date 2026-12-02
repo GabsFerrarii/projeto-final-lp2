@@ -20,7 +20,15 @@ public class Auditorio extends Espaco {
 
     @Override
     public boolean podeSerReservadoPor(Usuario usuario) {
-        return usuario != null && !usuario.estaBloqueado() && !isReservado();
+        if (usuario == null || usuario.estaBloqueado()) {
+            return false;
+        }
+        int qtdPessoasSolicitada = usuario.getReservas().stream()
+            .filter(reserva -> this.equals(reserva.getEspaco()))
+            .reduce((anterior, atual) -> atual)
+            .map(Reserva::getQtdPessoas)
+            .orElse(1);
+        return qtdPessoasSolicitada < getCapacidade();
     }
 
     public boolean isPossuiSistemaDeSom() {

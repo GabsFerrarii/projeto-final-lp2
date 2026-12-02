@@ -66,6 +66,7 @@ public class SolicitacaoDesbloqueio {
 
     void rejeitar(PerfilAdministrador admin, String parecer, Integer diasPenalidade) {
         validarAdministrador(admin);
+        validarParecerObrigatorio(parecer);
         this.situacao = SituacaoSolicitacao.REJEITADA;
         this.avaliador = admin;
         this.parecerAdmin = parecer;
@@ -78,8 +79,17 @@ public class SolicitacaoDesbloqueio {
     }
 
     private void validarAdministrador(PerfilAdministrador admin) {
-        if (admin == null || !admin.estaAtivo()) {
+        if (admin == null) {
+            throw new IllegalArgumentException("Administrador e obrigatorio para avaliar solicitacao");
+        }
+        if (!admin.estaAtivo()) {
             throw new IllegalStateException("Apenas administrador ativo pode avaliar solicitacao");
+        }
+    }
+
+    private void validarParecerObrigatorio(String parecer) {
+        if (parecer == null || parecer.isBlank()) {
+            throw new IllegalArgumentException("Parecer do administrador e obrigatorio para rejeitar solicitacao");
         }
     }
 

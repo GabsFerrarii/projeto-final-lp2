@@ -44,11 +44,11 @@ public abstract class Espaco {
 
     public abstract boolean podeSerReservadoPor(Usuario usuario);
 
-    public void liberarEspaco() {
+    void liberarEspaco() {
         this.reservado = false;
     }
 
-    public void reservarEspaco() {
+    void reservarEspaco() {
         this.reservado = true;
     }
 

@@ -46,6 +46,15 @@ public class Reserva {
     }
 
     public Reserva(Usuario solicitante, Espaco espaco) {
+        if (solicitante == null) {
+            throw new IllegalArgumentException("Solicitante nao pode ser nulo");
+        }
+        if (espaco == null) {
+            throw new IllegalArgumentException("Espaco nao pode ser nulo");
+        }
+        if (!espaco.podeSerReservadoPor(solicitante)) {
+            throw new IllegalStateException("Solicitante nao pode reservar este espaco");
+        }
         this.solicitante = solicitante;
         this.espaco = espaco;
         this.inicioReserva = LocalDateTime.now();
@@ -67,6 +76,10 @@ public class Reserva {
         this.motivoRecusa = motivo;
     }
 
+    void recusar(PerfilAdministrador admin) {
+        recusar(admin, null);
+    }
+
     public Optional<Bloqueio> cancelar(Usuario usuario) {
         if (usuario == null) {
             throw new IllegalArgumentException("Usuario nao pode ser nulo");
@@ -75,9 +88,23 @@ public class Reserva {
         if (!permitido) {
             throw new IllegalStateException("Usuario nao autorizado a cancelar esta reserva");
         }
-        this.situacao = SituacaoReserva.CANCELADA;
-        this.espaco.liberarEspaco();
-        return Optional.empty();
+
+        if (situacao == SituacaoReserva.EM_ANALISE) {
+            setSituacao(SituacaoReserva.CANCELADA);
+            return Optional.empty();
+        }
+
+        if (situacao == SituacaoReserva.ATIVA) {
+            setSituacao(SituacaoReserva.CANCELADA);
+            this.espaco.liberarEspaco();
+            LocalDateTime limiteSemPenalidade = inicioReserva.minusDays(1);
+            if (LocalDateTime.now().isAfter(limiteSemPenalidade)) {
+                return Optional.of(new Bloqueio(this.solicitante, this));
+            }
+            return Optional.empty();
+        }
+
+        throw new IllegalStateException("Reserva nao pode ser cancelada no estado atual");
     }
 
     public void concluir() {
@@ -135,6 +162,10 @@ public class Reserva {
 
     public SituacaoReserva getSituacao() {
         return situacao;
+    }
+
+    public void setSituacao(SituacaoReserva situacao) {
+        this.situacao = situacao;
     }
 
     public String getMotivoRecusa() {

@@ -58,13 +58,13 @@ public class Bloqueio {
     }
 
     public boolean estaVigente() {
-        if (status == StatusBloqueio.REVOGADO) {
-            return false;
-        }
-        return LocalDateTime.now().isBefore(dataLiberacao);
+        return status != StatusBloqueio.REVOGADO;
     }
 
     public SolicitacaoDesbloqueio contestar(String justificativa) {
+        if (justificativa == null || justificativa.isBlank()) {
+            throw new IllegalArgumentException("Justificativa e obrigatoria para contestar bloqueio");
+        }
         SolicitacaoDesbloqueio novaSolicitacao = new SolicitacaoDesbloqueio(this, justificativa);
         this.solicitacao = novaSolicitacao;
         this.status = StatusBloqueio.EM_CONTESTACAO;
@@ -72,6 +72,9 @@ public class Bloqueio {
     }
 
     void revogar(PerfilAdministrador admin) {
+        if (admin == null) {
+            throw new IllegalArgumentException("Administrador e obrigatorio para revogar bloqueio");
+        }
         validarAdministrador(admin);
         this.status = StatusBloqueio.REVOGADO;
         this.dataLiberacao = LocalDateTime.now();

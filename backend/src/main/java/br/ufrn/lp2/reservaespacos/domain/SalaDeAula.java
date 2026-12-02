@@ -19,10 +19,7 @@ public class SalaDeAula extends Espaco {
 
     @Override
     public boolean podeSerReservadoPor(Usuario usuario) {
-        if (usuario == null || usuario.estaBloqueado() || isReservado()) {
-            return false;
-        }
-        return usuario.getVinculos().stream().anyMatch(Vinculo::podeReservarSalaAula);
+        return usuario != null && !usuario.estaBloqueado();
     }
 
     public Integer getArea() {

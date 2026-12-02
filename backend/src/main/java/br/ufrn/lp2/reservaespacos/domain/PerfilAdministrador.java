@@ -54,8 +54,8 @@ public class PerfilAdministrador {
         reserva.aprovar(this);
     }
 
-    public void negarSolicitacao(Reserva reserva, String motivo) {
-        reserva.recusar(this, motivo);
+    public void negarSolicitacao(Reserva reserva) {
+        reserva.recusar(this);
     }
 
     public void avaliarDesbloqueio(SolicitacaoDesbloqueio solicitacao, boolean acatar, String parecer) {
