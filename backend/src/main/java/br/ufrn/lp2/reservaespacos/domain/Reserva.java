@@ -68,6 +68,10 @@ public class Reserva {
         this.motivoRecusa = motivo;
     }
 
+    void recusar(PerfilAdministrador admin) {
+        recusar(admin, null);
+    }
+
     public Optional<Bloqueio> cancelar(Usuario usuario) {
         if (usuario == null) {
             throw new IllegalArgumentException("Usuario nao pode ser nulo");
