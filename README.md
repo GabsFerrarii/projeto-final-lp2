@@ -1,10 +1,18 @@
 # Reserva de Espaços Universitários
 
-Aplicação web para consultar espaços universitários e gerenciar reservas. O projeto é desenvolvido para a disciplina Linguagens de Programação II, da UFRN.
+Sistema web para gerenciamento e reserva de espaços universitários, como salas de aula, auditórios e laboratórios. Projeto da disciplina Linguagens de Programação II da UFRN.
 
-**Docente:** Jerffeson Gomes Dutra
+**Instituição:** Universidade Federal do Rio Grande do Norte (UFRN)  
+**Disciplina:** Linguagens de Programação II  
+**Docente:** Jerffeson Gomes Dutra  
+**Repositório:** <>
 
-**Integrantes:** Gabriel Ferreira, Jordson Albino, Joamerson Islan e Sérgio Dantas.
+**Integrantes:**
+
+- Gabriel Ferreira Cavalcante — Matrícula: 20250035736
+- Joamerson Islan Santos Amaral — Matrícula: 20250039083
+- Jordson Albino Galvão Tavares — Matrícula: 20250023566
+- Sergio Victor dos Santos Dantas — Matrícula: 20250039655
 
 ## Estado atual
 
