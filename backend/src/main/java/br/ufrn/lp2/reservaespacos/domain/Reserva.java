@@ -52,6 +52,7 @@ public class Reserva {
         this.fimReserva = LocalDateTime.now().plusHours(1);
         this.qtdPessoas = 1;
         this.situacao = SituacaoReserva.EM_ANALISE;
+        this.espaco.reservarEspaco();
     }
 
     void aprovar(PerfilAdministrador admin) {
@@ -75,7 +76,7 @@ public class Reserva {
         if (!permitido) {
             throw new IllegalStateException("Usuario nao autorizado a cancelar esta reserva");
         }
-        this.situacao = SituacaoReserva.CANCELADA;
+        setSituacao(SituacaoReserva.CANCELADA);
         this.espaco.liberarEspaco();
         return Optional.empty();
     }
@@ -135,6 +136,10 @@ public class Reserva {
 
     public SituacaoReserva getSituacao() {
         return situacao;
+    }
+
+    public void setSituacao(SituacaoReserva situacao) {
+        this.situacao = situacao;
     }
 
     public String getMotivoRecusa() {
