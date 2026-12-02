@@ -4,7 +4,6 @@
 *.log
 backend/data/*
 !backend/data/.gitkeep
-*.mv.db
 *.trace.db
 *.lock.db
 
