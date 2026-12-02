@@ -7,6 +7,7 @@ import br.ufrn.lp2.reservaespacos.domain.SalaDeAula;
 import br.ufrn.lp2.reservaespacos.domain.Usuario;
 import br.ufrn.lp2.reservaespacos.service.EspacoService;
 import br.ufrn.lp2.reservaespacos.service.UsuarioService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -28,10 +29,12 @@ public class EspacoController {
 
     private final EspacoService espacoService;
     private final UsuarioService usuarioService;
+    private final UsuarioAtual atual;
 
-    public EspacoController(EspacoService espacoService, UsuarioService usuarioService) {
+    public EspacoController(EspacoService espacoService, UsuarioService usuarioService, UsuarioAtual atual) {
         this.espacoService = espacoService;
         this.usuarioService = usuarioService;
+        this.atual = atual;
     }
 
     public record CadastrarEspacoRequest(
@@ -131,6 +134,7 @@ public class EspacoController {
 
     @PostMapping
     public ResponseEntity<EspacoResponse> cadastrar(@RequestBody CadastrarEspacoRequest request) {
+        atual.exigirAdmin();
         validarCamposComuns(request.nome(), request.departamento(), request.capacidade(), request.qtdProjetores());
         if (request.tipo() == null || request.tipo().isBlank()) {
             throw new IllegalArgumentException("Tipo de espaco e obrigatorio");
@@ -178,6 +182,7 @@ public class EspacoController {
 
     @PutMapping("/{id}")
     public EspacoResponse atualizar(@PathVariable UUID id, @RequestBody AtualizarEspacoRequest request) {
+        atual.exigirAdmin();
         validarCamposComuns(request.nome(), request.departamento(), request.capacidade(), request.qtdProjetores());
         Espaco atualizado = espacoService.atualizar(
             id,
@@ -195,6 +200,7 @@ public class EspacoController {
         @PathVariable UUID id,
         @RequestParam UUID usuarioId
     ) {
+        atual.exigirProprioOuAdmin(usuarioId);
         Usuario usuario = usuarioService.buscar(usuarioId);
         boolean pode = espacoService.podeSerReservadoPor(id, usuario);
         return new PodeReservarResponse(id, usuarioId, pode);

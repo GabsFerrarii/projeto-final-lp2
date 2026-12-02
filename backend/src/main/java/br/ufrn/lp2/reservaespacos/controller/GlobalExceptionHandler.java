@@ -11,9 +11,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.authentication.BadCredentialsException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErroResponse> tratarCredenciais(BadCredentialsException ex) {
+        return responder(HttpStatus.UNAUTHORIZED, "Credenciais invalidas");
+    }
 
     public record ErroResponse(int status, String erro, String mensagem, Instant timestamp) {
     }

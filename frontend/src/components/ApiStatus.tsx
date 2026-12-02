@@ -14,16 +14,24 @@ function ApiStatus() {
 
   useEffect(() => {
     const controller = new AbortController()
-
-    getHealth(controller.signal)
-      .then((health) => {
-        setState(health.status === 'UP' ? 'connected' : 'unavailable')
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setState('unavailable')
-      })
-
-    return () => controller.abort()
+    const check = () => {
+      if (document.visibilityState === 'hidden') return
+      getHealth(controller.signal)
+        .then((health) => setState(health.status === 'UP' ? 'connected' : 'unavailable'))
+        .catch(() => {
+          if (!controller.signal.aborted) setState('unavailable')
+        })
+    }
+    check()
+    const interval = window.setInterval(check, 10_000)
+    window.addEventListener('focus', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      controller.abort()
+      window.clearInterval(interval)
+      window.removeEventListener('focus', check)
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [])
 
   return (

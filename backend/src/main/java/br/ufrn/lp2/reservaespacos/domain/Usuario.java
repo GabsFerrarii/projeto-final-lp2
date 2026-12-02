@@ -26,6 +26,10 @@ public class Usuario {
     @Column(nullable = false)
     private String senha;
 
+    // Permanece opcional para contas anteriores à adoção do login textual.
+    @Column(unique = true)
+    private String login;
+
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Vinculo> vinculos = new ArrayList<>();
 
@@ -44,6 +48,11 @@ public class Usuario {
     public Usuario(String nome, String senha) {
         this.nome = nome;
         this.senha = senha;
+    }
+
+    public Usuario(String nome, String login, String senha) {
+        this(nome, senha);
+        this.login = login;
     }
 
     public boolean estaAtivoComoAdmin() {
@@ -94,6 +103,10 @@ public class Usuario {
 
     public String getSenha() {
         return senha;
+    }
+
+    public String getLogin() {
+        return login;
     }
 
     public void setSenha(String senha) {

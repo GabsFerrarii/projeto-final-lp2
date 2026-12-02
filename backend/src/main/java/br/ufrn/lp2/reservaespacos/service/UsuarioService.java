@@ -1,29 +1,38 @@
 package br.ufrn.lp2.reservaespacos.service;
 
+import br.ufrn.lp2.reservaespacos.domain.Usuario;
 import br.ufrn.lp2.reservaespacos.domain.Espaco;
 import br.ufrn.lp2.reservaespacos.domain.Laboratorio;
 import br.ufrn.lp2.reservaespacos.domain.PerfilAdministrador;
-import br.ufrn.lp2.reservaespacos.domain.Usuario;
 import br.ufrn.lp2.reservaespacos.domain.Vinculo;
 import br.ufrn.lp2.reservaespacos.domain.VinculoAluno;
 import br.ufrn.lp2.reservaespacos.domain.VinculoProfessor;
-import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import br.ufrn.lp2.reservaespacos.exception.RecursoNaoEncontradoException;
+import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import br.ufrn.lp2.reservaespacos.repository.EspacoRepository;
 import br.ufrn.lp2.reservaespacos.repository.UsuarioRepository;
 import java.time.LocalDate;
+import java.text.Normalizer;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService {
+    private static final Set<String> PREPOSICOES = Set.of("de", "da", "do", "das", "dos");
     private final UsuarioRepository usuarios;
+    private final PasswordEncoder encoder;
     private final EspacoRepository espacos;
 
-    public UsuarioService(UsuarioRepository usuarios, EspacoRepository espacos) {
+    public UsuarioService(UsuarioRepository usuarios, PasswordEncoder encoder, EspacoRepository espacos) {
         this.usuarios = usuarios;
+        this.encoder = encoder;
         this.espacos = espacos;
     }
 
@@ -43,12 +52,35 @@ public class UsuarioService {
         return usuarios.findByNomeContainingIgnoreCase(nome);
     }
 
-    @Transactional
     public Usuario cadastrar(String nome, String senha) {
-        if (nome == null || nome.isBlank() || senha == null || senha.isBlank()) {
-            throw new IllegalArgumentException("Nome e senha sao obrigatorios");
+        if (nome == null || nome.isBlank() || senha == null || senha.length() < 8) {
+            throw new IllegalArgumentException("Nome e senha de ao menos 8 caracteres sao obrigatorios");
         }
-        return usuarios.save(new Usuario(nome, senha));
+        String base = gerarBaseLogin(nome);
+        String senhaHash = encoder.encode(senha);
+        for (int sufixo = 1; ; sufixo++) {
+            String login = base + (sufixo == 1 ? "" : sufixo);
+            if (usuarios.existsByLogin(login)) continue;
+            try {
+                return usuarios.saveAndFlush(new Usuario(nome.trim(), login, senhaHash));
+            } catch (DataIntegrityViolationException ex) {
+                // Outro cadastro pode ter ocupado o login entre a consulta e o INSERT.
+                if (!usuarios.existsByLogin(login)) throw ex;
+            }
+        }
+    }
+
+    private static String gerarBaseLogin(String nome) {
+        String normalizado = Normalizer.normalize(nome.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "");
+        List<String> partes = Arrays.stream(normalizado.split("[^a-z0-9]+"))
+            .filter(parte -> !parte.isBlank()).toList();
+        if (partes.isEmpty()) throw new IllegalArgumentException("Nome deve conter letras ou numeros");
+        String primeiro = partes.getFirst();
+        String ultimo = partes.reversed().stream()
+            .filter(parte -> !PREPOSICOES.contains(parte))
+            .findFirst().orElse(primeiro);
+        return primeiro.equals(ultimo) ? primeiro : primeiro + "." + ultimo;
     }
 
     @Transactional
@@ -113,8 +145,7 @@ public class UsuarioService {
             .filter(Vinculo::isAtivo)
             .findFirst()
             .orElseThrow(() -> new RecursoNaoEncontradoException(
-                "Vinculo de professor ativo nao encontrado para o usuario: " + usuarioId
-            ));
+                "Vinculo de professor ativo nao encontrado para o usuario: " + usuarioId));
         Espaco espaco = espacos.findById(laboratorioId)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Laboratorio nao encontrado: " + laboratorioId));
         if (!(espaco instanceof Laboratorio laboratorio)) {

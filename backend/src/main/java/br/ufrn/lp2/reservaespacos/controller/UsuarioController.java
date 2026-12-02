@@ -5,6 +5,7 @@ import br.ufrn.lp2.reservaespacos.domain.Vinculo;
 import br.ufrn.lp2.reservaespacos.domain.VinculoAluno;
 import br.ufrn.lp2.reservaespacos.domain.VinculoProfessor;
 import br.ufrn.lp2.reservaespacos.service.UsuarioService;
+import br.ufrn.lp2.reservaespacos.security.UsuarioAtual;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -24,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final UsuarioAtual atual;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService, UsuarioAtual atual) {
         this.usuarioService = usuarioService;
+        this.atual = atual;
     }
 
     public record CadastrarUsuarioRequest(String nome, String senha) {
@@ -44,11 +47,12 @@ public class UsuarioController {
     public record AssociarLaboratorioProfessorRequest(UUID administradorId) {
     }
 
-    public record UsuarioResponse(UUID id, String nome, boolean administradorAtivo) {
+    public record UsuarioResponse(UUID id, String nome, String login, boolean administradorAtivo) {
         public static UsuarioResponse from(Usuario usuario) {
             return new UsuarioResponse(
                 usuario.getId(),
                 usuario.getNome(),
+                usuario.getLogin(),
                 usuario.estaAtivoComoAdmin()
             );
         }
@@ -92,6 +96,7 @@ public class UsuarioController {
 
     @GetMapping
     public List<UsuarioResponse> listar(@RequestParam(required = false) String nome) {
+        atual.exigirAdmin();
         List<Usuario> usuarios = (nome != null && !nome.isBlank())
             ? usuarioService.buscarPorNome(nome)
             : usuarioService.listar();
@@ -100,22 +105,26 @@ public class UsuarioController {
 
     @GetMapping("/{id}")
     public UsuarioResponse buscar(@PathVariable UUID id) {
+        atual.exigirProprioOuAdmin(id);
         return UsuarioResponse.from(usuarioService.buscar(id));
     }
 
     @PostMapping
     public ResponseEntity<UsuarioResponse> cadastrar(@RequestBody CadastrarUsuarioRequest request) {
+        atual.exigirAdmin();
         Usuario criado = usuarioService.cadastrar(request.nome(), request.senha());
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.from(criado));
     }
 
     @PatchMapping("/{id}/nome")
     public UsuarioResponse atualizarNome(@PathVariable UUID id, @RequestBody AtualizarNomeRequest request) {
+        atual.exigirProprioOuAdmin(id);
         return UsuarioResponse.from(usuarioService.atualizarNome(id, request.nome()));
     }
 
     @GetMapping("/{id}/vinculos")
     public List<VinculoResponse> listarVinculos(@PathVariable UUID id) {
+        atual.exigirProprioOuAdmin(id);
         return usuarioService.listarVinculos(id).stream()
             .map(VinculoResponse::from)
             .toList();
@@ -123,6 +132,7 @@ public class UsuarioController {
 
     @GetMapping("/{id}/vinculos/ativo")
     public VinculoAtivoResponse possuiVinculoAtivo(@PathVariable UUID id) {
+        atual.exigirProprioOuAdmin(id);
         return new VinculoAtivoResponse(usuarioService.possuiVinculoAtivo(id));
     }
 
@@ -131,6 +141,7 @@ public class UsuarioController {
         @PathVariable UUID id,
         @RequestBody CadastrarVinculoRequest request
     ) {
+        atual.exigirProprioOuAdmin(id);
         VinculoAluno vinculo = usuarioService.cadastrarVinculoAluno(
             id, request.matricula(), request.dataInicio()
         );
@@ -142,6 +153,7 @@ public class UsuarioController {
         @PathVariable UUID id,
         @RequestBody CadastrarVinculoRequest request
     ) {
+        atual.exigirAdmin();
         VinculoProfessor vinculo = usuarioService.cadastrarVinculoProfessor(
             id, request.matricula(), request.dataInicio()
         );
@@ -149,28 +161,17 @@ public class UsuarioController {
     }
 
     @PostMapping("/{id}/administrador")
-    public UsuarioResponse nomearAdministrador(
-        @PathVariable UUID id,
-        @RequestBody NomearAdministradorRequest request
-    ) {
-        if (request == null || request.administradorId() == null) {
-            throw new IllegalArgumentException("Administrador executor e obrigatorio");
-        }
-        return UsuarioResponse.from(usuarioService.nomearAdministrador(id, request.administradorId()));
+    public UsuarioResponse nomearAdministrador(@PathVariable UUID id,
+                                                @RequestBody NomearAdministradorRequest request) {
+        atual.exigirAdmin();
+        return UsuarioResponse.from(usuarioService.nomearAdministrador(id, atual.id()));
     }
 
     @PostMapping("/{id}/vinculos/professor/laboratorios/{laboratorioId}")
-    public VinculoResponse associarLaboratorioProfessor(
-        @PathVariable UUID id,
-        @PathVariable UUID laboratorioId,
-        @RequestBody AssociarLaboratorioProfessorRequest request
-    ) {
-        if (request == null || request.administradorId() == null) {
-            throw new IllegalArgumentException("Administrador executor e obrigatorio");
-        }
-        VinculoProfessor professor = usuarioService.associarLaboratorioProfessor(
-            id, laboratorioId, request.administradorId()
-        );
-        return VinculoResponse.from(professor);
+    public VinculoResponse associarLaboratorioProfessor(@PathVariable UUID id,
+                                                        @PathVariable UUID laboratorioId,
+                                                        @RequestBody AssociarLaboratorioProfessorRequest request) {
+        atual.exigirAdmin();
+        return VinculoResponse.from(usuarioService.associarLaboratorioProfessor(id, laboratorioId, atual.id()));
     }
 }
