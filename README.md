@@ -44,9 +44,11 @@ O repositório contém uma API Spring Boot com autenticação, persistência JPA
 │       ├── pages/        # Páginas de usuário e administração
 │       ├── routing/      # Navegação por pathname
 │       └── services/     # Cliente HTTP, sessão e carregamento de dados
-└── docs/
-    ├── DIAGRAMA-DE-CLASSES.mmd
-    └── VISAO-DO-PROJETO.md
+├── docs/
+│   ├── DIAGRAMA-DE-CLASSES.mmd
+│   └── VISAO-DO-PROJETO.md
+├── PRODUCT.md        # Contexto do produto e usuários
+└── DESIGN.md         # Direção visual e tokens da interface
 ```
 
 ## Executar localmente
