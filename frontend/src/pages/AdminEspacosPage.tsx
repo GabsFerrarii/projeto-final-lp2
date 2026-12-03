@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import Modal from '../components/Modal'
 import { espacosApi } from '../services/api'
 import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
@@ -14,6 +15,23 @@ function AdminEspacosPage() {
   const [area, setArea] = useState('')
   const [possuiSistemaDeSom, setSom] = useState(false)
   const [editando, setEditando] = useState('')
+  const [excluindo, setExcluindo] = useState<{ id: string; nome: string } | null>(null)
+  const [exclusaoEmAndamento, setExclusaoEmAndamento] = useState(false)
+  async function excluir() {
+    if (!excluindo) return
+    setExclusaoEmAndamento(true)
+    try {
+      await espacosApi.excluir(excluindo.id)
+      if (editando === excluindo.id) setEditando('')
+      setExcluindo(null)
+      notify.success('Espaço excluído.')
+      reload()
+    } catch (e) {
+      notify.error(errorMessage(e, 'Falha ao excluir o espaço'))
+    } finally {
+      setExclusaoEmAndamento(false)
+    }
+  }
   function selecionar(e: NonNullable<typeof data>[number]) {
     setEditando(e.id)
     setTipo(e.tipo)
@@ -82,12 +100,24 @@ function AdminEspacosPage() {
                   <td>{e.departamento}</td>
                   <td>
                     <button onClick={() => selecionar(e)}>Editar</button>
+                    <button type="button" className="button-secondary" onClick={() => setExcluindo({ id: e.id, nome: e.nome })}>Excluir</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {excluindo && (
+        <Modal title="Excluir espaço" onClose={() => !exclusaoEmAndamento && setExcluindo(null)}>
+          <p>Excluir {excluindo.nome}?</p>
+          <div className="toolbar">
+            <button type="button" disabled={exclusaoEmAndamento} onClick={excluir}>
+              {exclusaoEmAndamento ? 'Excluindo…' : 'Confirmar exclusão'}
+            </button>
+            <button type="button" className="button-secondary" disabled={exclusaoEmAndamento} onClick={() => setExcluindo(null)}>Cancelar</button>
+          </div>
+        </Modal>
       )}
       <h3>{editando ? 'Editar espaço' : 'Cadastrar espaço'}</h3>
       <form className="form-panel" onSubmit={cadastrar}>

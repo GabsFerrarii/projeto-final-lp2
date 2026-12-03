@@ -12,6 +12,17 @@ import org.springframework.data.repository.query.Param;
 
 public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
 
+    @Query("""
+        SELECT COUNT(r) > 0 FROM Reserva r
+        WHERE r.espaco.id = :espacoId
+          AND (r.fimReserva >= :agora OR r.situacao IN :situacoesPendentes)
+        """)
+    boolean existeReservaQueImpedeExclusao(
+        @Param("espacoId") UUID espacoId,
+        @Param("agora") LocalDateTime agora,
+        @Param("situacoesPendentes") Collection<SituacaoReserva> situacoesPendentes
+    );
+
     List<Reserva> findBySolicitanteId(UUID solicitanteId);
 
     List<Reserva> findByEspacoId(UUID espacoId);

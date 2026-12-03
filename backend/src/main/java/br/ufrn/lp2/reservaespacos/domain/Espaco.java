@@ -32,6 +32,9 @@ public abstract class Espaco {
     @Column(nullable = false)
     private Integer qtdProjetores;
 
+    // Nulo representa registros criados antes da introducao da exclusao logica.
+    private Boolean excluido;
+
     protected Espaco() {
     }
 
@@ -41,9 +44,18 @@ public abstract class Espaco {
         this.capacidade = capacidade;
         this.qtdProjetores = qtdProjetores;
         this.reservado = false;
+        this.excluido = false;
     }
 
     public abstract boolean podeSerReservadoPor(Usuario usuario);
+
+    public boolean isExcluido() {
+        return Boolean.TRUE.equals(excluido);
+    }
+
+    public void excluir() {
+        this.excluido = true;
+    }
 
     void liberarEspaco() {
         this.reservado = false;

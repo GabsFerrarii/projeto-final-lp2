@@ -57,6 +57,9 @@ public class BolsaService {
             .orElseThrow(() -> new RecursoNaoEncontradoException("Vinculo de aluno nao encontrado: " + alunoId));
         Espaco espaco = espacos.findById(laboratorioId)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Laboratorio nao encontrado: " + laboratorioId));
+        if (espaco.isExcluido()) {
+            throw new RecursoNaoEncontradoException("Laboratorio nao encontrado: " + laboratorioId);
+        }
         if (!(espaco instanceof Laboratorio laboratorio)) {
             throw new IllegalArgumentException("Espaco informado nao e um laboratorio: " + laboratorioId);
         }

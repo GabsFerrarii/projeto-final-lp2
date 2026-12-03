@@ -20,7 +20,7 @@ public class Auditorio extends Espaco {
 
     @Override
     public boolean podeSerReservadoPor(Usuario usuario) {
-        if (usuario == null || usuario.estaBloqueado()) {
+        if (isExcluido() || usuario == null || usuario.estaBloqueado()) {
             return false;
         }
         return usuario.getVinculos().stream().anyMatch(Vinculo::isAtivo);

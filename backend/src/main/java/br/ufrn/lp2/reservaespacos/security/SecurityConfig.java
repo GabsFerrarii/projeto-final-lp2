@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/bolsas/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/espacos", "/api/bloqueios/nao-comparecimento").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/espacos/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/espacos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/reservas/em-analise", "/api/reservas/espaco/**", "/api/solicitacoes-desbloqueio/pendentes").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/reservas/*/aprovar", "/api/reservas/*/rejeitar", "/api/reservas/*/concluir", "/api/solicitacoes-desbloqueio/*/avaliar").hasRole("ADMIN")
                 .anyRequest().authenticated())

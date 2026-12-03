@@ -146,7 +146,7 @@ public class UsuarioService {
             .findFirst()
             .orElseThrow(() -> new RecursoNaoEncontradoException(
                 "Vinculo de professor ativo nao encontrado para o usuario: " + usuarioId));
-        Espaco espaco = espacos.findById(laboratorioId)
+        Espaco espaco = espacos.findById(laboratorioId).filter(item -> !item.isExcluido())
             .orElseThrow(() -> new RecursoNaoEncontradoException("Laboratorio nao encontrado: " + laboratorioId));
         if (!(espaco instanceof Laboratorio laboratorio)) {
             throw new IllegalArgumentException("Espaco informado nao e um laboratorio: " + laboratorioId);
