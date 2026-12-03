@@ -14,10 +14,6 @@ Sistema web para gerenciamento e reserva de espaços universitários, como salas
 - Jordson Albino Galvão Tavares - Matrícula: 20250023566
 - Sergio Victor dos Santos Dantas - Matrícula: 20250039655
 
-## Estado atual
-
-O repositório contém uma API Spring Boot com autenticação, persistência JPA, regras de reservas, usuários, espaços, vínculos acadêmicos, bolsas e bloqueios. O frontend React oferece páginas para usuários e administração integradas à API. O projeto segue em desenvolvimento; requisitos, regras e entregas que ainda não foram enviados estão descritos como pendentes, sem pressupor decisões futuras.
-
 ## Tecnologias
 
 - **Backend:** Java 21, Spring Boot 4.2.0, Spring MVC, Spring Data JPA, Spring Security, H2 e Maven Wrapper.
@@ -90,6 +86,17 @@ O Vite encaminha chamadas `/api` para `http://127.0.0.1:8080`. Abra o endereço 
 ## Documentação
 
 Consulte [docs/VISAO-DO-PROJETO.md](docs/VISAO-DO-PROJETO.md) para a arquitetura, os módulos existentes, os fluxos cobertos e os pontos ainda em aberto. Os nomes-base dos arquivos Markdown usam letras maiúsculas; a extensão `.md` fica em minúsculas.
+
+## Regras de Negócio Identificadas e Não Implementadas
+
+Além das regras implementadas no código, identificamos outras regras importantes para o uso real do sistema na universidade que ficaram fora do escopo desta entrega:
+
+1. **Integração com o login institucional:** o usuário deve acessar o sistema utilizando o login provido pelo sistema universitário (como o SIGAA), em vez de um cadastro local separado.
+2. **Vinculação oficial a Departamentos:** todo espaço deve estar vinculado a um departamento cadastrado na instituição, centralizando suas regras de funcionamento e responsáveis.
+3. **Respeito ao horário de funcionamento:** o usuário só pode solicitar reserva para um espaço se o período escolhido estiver dentro do horário de funcionamento do departamento responsável (desconsiderando feriados e recessos).
+4. **Conclusão mediante entrega da chave por Servidor:** a transição da reserva para `CONCLUIDA` deve ser feita por um usuário com vínculo de Servidor (técnico-administrativo) no momento da devolução da chave do espaço.
+5. **Aprovação automática para professor no próprio laboratório:** um professor vinculado a um laboratório deve poder reservá-lo diretamente como `ATIVA`, sem precisar passar pela fila de análise de um administrador.
+6. **Escopo administrativo por Departamento:** um administrador deve ter permissão para aprovar reservas, gerenciar espaços e avaliar bloqueios apenas referentes ao departamento ao qual está vinculado.
 
 ## Situações de Risco e Análise de Impacto
 
