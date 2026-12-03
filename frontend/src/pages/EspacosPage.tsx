@@ -27,7 +27,7 @@ function EspacosPage() {
           <input
             type="search"
             aria-label="Filtrar espaços"
-            placeholder="Buscar por nome ou departamento"
+            placeholder="Buscar por nome"
             value={filtro}
             onChange={(e) => setFiltro(e.target.value)}
           />
