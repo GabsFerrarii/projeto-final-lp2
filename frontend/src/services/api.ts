@@ -116,6 +116,7 @@ export const espacosApi = {
     api<Espaco>('/espacos', { method: 'POST', body: JSON.stringify(dados) }),
   atualizar: (id: string, dados: object) =>
     api<Espaco>(`/espacos/${id}`, { method: 'PUT', body: JSON.stringify(dados) }),
+  excluir: (id: string) => api<void>(`/espacos/${id}`, { method: 'DELETE' }),
 }
 export const reservasApi = {
   minhas: (id: string) => api<Reserva[]>(`/reservas/usuario/${id}`),

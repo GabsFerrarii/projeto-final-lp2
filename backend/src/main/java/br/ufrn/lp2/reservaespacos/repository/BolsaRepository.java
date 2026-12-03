@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BolsaRepository extends JpaRepository<Bolsa, UUID> {
 
+    boolean existsByLaboratorioId(UUID laboratorioId);
+
     Optional<Bolsa> findByAlunoId(UUID alunoId);
 
     List<Bolsa> findByLaboratorioIdAndAtivoTrue(UUID laboratorioId);
