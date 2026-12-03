@@ -134,15 +134,10 @@ export const reservasApi = {
 }
 export const perfilApi = {
   vinculos: (id: string) => api<Vinculo[]>(`/usuarios/${id}/vinculos`),
-  cadastrarVinculoAluno: (
-    id: string,
-    matricula: string,
-    dataInicio: string,
-    dataFim: string | null,
-  ) =>
+  cadastrarVinculoAluno: (id: string, matricula: string, dataInicio: string) =>
     api<Vinculo>(`/usuarios/${id}/vinculos/aluno`, {
       method: 'POST',
-      body: JSON.stringify({ matricula, dataInicio, dataFim }),
+      body: JSON.stringify({ matricula, dataInicio }),
     }),
   bloqueios: (id: string) => api<Bloqueio[]>(`/bloqueios/usuario/${id}`),
   solicitacoes: (id: string) => api<Solicitacao[]>(`/solicitacoes-desbloqueio/usuario/${id}`),
