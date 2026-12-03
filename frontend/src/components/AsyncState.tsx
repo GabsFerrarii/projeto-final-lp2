@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import LoadingSkeleton from './LoadingSkeleton'
 
 type AsyncStateProps = {
   loading: boolean
@@ -15,8 +16,13 @@ export default function AsyncState({
   emptyMessage,
   children,
 }: AsyncStateProps) {
-  if (loading) return <p role="status">Carregando...</p>
-  if (error) return <p className="error" role="alert">{error}</p>
+  if (loading) return <LoadingSkeleton />
+  if (error)
+    return (
+      <p className="error" role="alert">
+        {error}
+      </p>
+    )
   if (isEmpty) return <p>{emptyMessage}</p>
   return children
 }
