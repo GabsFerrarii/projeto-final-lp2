@@ -23,7 +23,7 @@ function ApiStatus() {
         })
     }
     check()
-    const interval = window.setInterval(check, 10_000)
+    const interval = window.setInterval(check, 60_000)
     window.addEventListener('focus', check)
     document.addEventListener('visibilitychange', check)
     return () => {
