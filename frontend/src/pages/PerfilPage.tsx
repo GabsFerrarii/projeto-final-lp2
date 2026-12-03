@@ -217,23 +217,40 @@ function PerfilPage() {
               </div>
             )}
             {bloqueioSelecionado && (
-              <form className="inline-form" onSubmit={solicitarDesbloqueio}>
-                <label>
-                  Justificativa
+              <form className="unlock-request-form" onSubmit={solicitarDesbloqueio}>
+                <div className="unlock-request-heading">
+                  <h3>Solicitar desbloqueio</h3>
+                  <p>Explique o motivo do pedido. A administração vai analisar a solicitação.</p>
+                </div>
+                <label htmlFor="unlock-request-justification">
+                  <span className="unlock-request-label-line">
+                    <span>Justificativa</span>
+                    <span className="unlock-request-required">Obrigatória</span>
+                  </span>
                   <textarea
+                    id="unlock-request-justification"
                     required
+                    rows={4}
                     value={justificativa}
                     onChange={(e) => setJustificativa(e.target.value)}
+                    placeholder="Descreva o que aconteceu e por que deseja retirar o bloqueio."
                   />
                 </label>
-                <button disabled={!justificativa.trim()}>Enviar pedido</button>
-                <button
-                  className="button-secondary"
-                  type="button"
-                  onClick={() => setBloqueioSelecionado('')}
-                >
-                  Cancelar
-                </button>
+                <div className="unlock-request-actions">
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => setBloqueioSelecionado('')}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    className="unlock-request-submit"
+                    disabled={!justificativa.trim()}
+                  >
+                    Enviar pedido
+                  </button>
+                </div>
               </form>
             )}
           </section>

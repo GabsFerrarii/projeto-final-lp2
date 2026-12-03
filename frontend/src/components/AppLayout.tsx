@@ -209,7 +209,6 @@ function AppLayout({ title, children }: AppLayoutProps) {
         </main>
         <footer className="workspace-footer">
           <span>UFRN · Sistema de Reserva de Espaços</span>
-          <span>Projeto em desenvolvimento</span>
         </footer>
       </div>
     </div>

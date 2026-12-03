@@ -48,6 +48,8 @@ export type Bloqueio = {
 export type Solicitacao = {
   id: string
   bloqueioId: string
+  usuarioId: string
+  usuarioNome: string
   justificativa: string
   situacao: string
   parecerAdmin: string | null
@@ -119,6 +121,7 @@ export const espacosApi = {
 }
 export const reservasApi = {
   minhas: (id: string) => api<Reserva[]>(`/reservas/usuario/${id}`),
+  porEspaco: (id: string) => api<Reserva[]>(`/reservas/espaco/${id}`),
   pendentes: () => api<Reserva[]>('/reservas/em-analise'),
   solicitar: (dados: object) =>
     api<Reserva>('/reservas', { method: 'POST', body: JSON.stringify(dados) }),
@@ -146,6 +149,11 @@ export const perfilApi = {
 export const adminApi = {
   usuarios: () => api<UsuarioResumo[]>('/usuarios'),
   bloqueiosUsuario: (id: string) => api<Bloqueio[]>(`/bloqueios/usuario/${id}`),
+  registrarNaoComparecimento: (reservaId: string) =>
+    api<Bloqueio>('/bloqueios/nao-comparecimento', {
+      method: 'POST',
+      body: JSON.stringify({ reservaId }),
+    }),
   cadastrarUsuario: (nome: string, senha: string) =>
     api<UsuarioResumo>('/usuarios', { method: 'POST', body: JSON.stringify({ nome, senha }) }),
   cadastrarVinculoProfessor: (id: string, matricula: string, dataInicio: string) =>

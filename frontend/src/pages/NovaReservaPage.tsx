@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import { navigate } from '../routing/navigate'
 import { espacosApi, reservasApi } from '../services/api'
 import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
@@ -28,6 +29,7 @@ function NovaReservaPage() {
         qtdPessoas: Number(qtdPessoas),
       })
       notify.success('Solicitação enviada.', 'Acompanhe a decisão em Minhas reservas.')
+      navigate('/espacos')
     } catch (e) {
       notify.error(errorMessage(e, 'Falha ao enviar a solicitação'))
     } finally {

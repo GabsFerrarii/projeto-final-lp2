@@ -16,10 +16,21 @@ function MinhasReservasPage() {
   const [filtro, setFiltro] = useState('')
   const [periodo, setPeriodo] = useState('')
   const [reservaSelecionada, setReservaSelecionada] = useState<Reserva | null>(null)
-  async function cancelar(id: string) {
+  async function cancelar(reserva: Reserva) {
+    const prazoMinimoCancelamento =
+      new Date(reserva.inicioReserva).getTime() - 24 * 60 * 60 * 1000
+    const geraPenalidade =
+      reserva.situacao === 'ATIVA' && Date.now() > prazoMinimoCancelamento
     try {
-      await reservasApi.cancelar(id)
-      notify.success('Reserva cancelada.')
+      await reservasApi.cancelar(reserva.id)
+      if (geraPenalidade) {
+        notify.warning(
+          'Reserva cancelada com penalidade.',
+          'O cancelamento com menos de 24 horas de antecedência gera um bloqueio de 30 dias.',
+        )
+      } else {
+        notify.success('Reserva cancelada.')
+      }
       reload()
     } catch (e) {
       notify.error(errorMessage(e, 'Falha ao cancelar a reserva'))
@@ -84,7 +95,7 @@ function MinhasReservasPage() {
                   <td>{new Date(r.fimReserva).toLocaleString('pt-BR')}</td>
                   <td>
                     <span className={r.situacao === 'RECUSADA' ? 'reservation-status-refused' : ''}>
-                      {r.situacao === 'RECUSADA' ? 'Recusada' : r.situacao}
+                      {r.situacao === 'RECUSADA' ? 'RECUSADA' : r.situacao}
                     </span>
                   </td>
                   <td>
@@ -97,7 +108,7 @@ function MinhasReservasPage() {
                         Ver motivo
                       </button>
                     ) : ['EM_ANALISE', 'ATIVA'].includes(r.situacao) ? (
-                      <button onClick={() => cancelar(r.id)}>Cancelar</button>
+                      <button onClick={() => cancelar(r)}>Cancelar</button>
                     ) : (
                       '—'
                     )}

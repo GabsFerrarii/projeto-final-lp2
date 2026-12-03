@@ -528,16 +528,13 @@ textarea:focus-visible {
 .space-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  gap: clamp(12px, 1.4vw, 20px);
 }
 
 .space-card {
   min-width: 0;
   overflow: hidden;
-  border: 0;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--surface);
   transition: background-color 180ms var(--ease-out);
 }
@@ -637,41 +634,6 @@ textarea:focus-visible {
   color: var(--ink-soft);
   font-size: 0.76rem;
   overflow-wrap: anywhere;
-}
-
-.space-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 14px 0 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink-soft);
-  font-size: 0.71rem;
-}
-
-.space-card-meta strong {
-  color: var(--ink);
-  font-size: 0.78rem;
-}
-
-.space-availability {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--success);
-}
-
-.space-availability i {
-  width: 7px;
-  height: 7px;
-  border: 1px solid currentColor;
-  background: currentColor;
-}
-
-.space-availability.is-reserved {
-  color: var(--warning);
 }
 
 .space-card-link {
@@ -798,6 +760,79 @@ input[type='checkbox'] {
   font-weight: 610;
 }
 
+.unlock-request-form {
+  display: grid;
+  max-width: 720px;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+
+.unlock-request-heading {
+  display: grid;
+  gap: 5px;
+}
+
+.unlock-request-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 670;
+  letter-spacing: -0.025em;
+}
+
+.unlock-request-heading p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.unlock-request-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 610;
+}
+
+.unlock-request-label-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 610;
+}
+
+.unlock-request-required {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 450;
+}
+
+.unlock-request-form textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.unlock-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.unlock-request-submit:disabled {
+  border-color: var(--line-mid);
+  background: var(--line-soft);
+  color: var(--ink-soft);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 button,
 .button-link {
   display: inline-flex;
@@ -832,6 +867,18 @@ button:disabled {
 .button-secondary {
   background: var(--surface);
   color: var(--ink);
+}
+
+.button-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.button-danger:hover {
+  border-color: #8e201c;
+  background: #8e201c;
+  color: #fff;
 }
 
 .rail-bottom .rail-logout,
@@ -916,6 +963,27 @@ tbody tr {
 
 .refusal-dialog-context strong {
   color: var(--ink);
+}
+
+.no-show-reservation-context {
+  display: grid;
+  grid-template-columns: 85px minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line-soft);
+}
+
+.no-show-reservation-context dt {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.no-show-reservation-context dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .refusal-dialog-reason {

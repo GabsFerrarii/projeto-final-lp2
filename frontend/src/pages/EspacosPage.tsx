@@ -72,12 +72,6 @@ function EspacosPage() {
                 <span className="space-kind">{e.tipo.replaceAll('_', ' ')}</span>
                 <h2>{e.nome}</h2>
                 <p className="space-department">{e.departamento}</p>
-                <div className="space-card-meta">
-                  <span className={`space-availability ${e.reservado ? 'is-reserved' : ''}`}>
-                    <i />
-                    {e.reservado ? 'Com reserva' : 'Sem reserva'}
-                  </span>
-                </div>
                 <AppLink className="space-card-link" to={`/espacos/${e.id}`}>
                   Ver detalhes
                 </AppLink>
