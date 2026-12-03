@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
-import FeedbackMessage from '../components/FeedbackMessage'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import { adminApi } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
 
 function AdminBloqueiosPage() {
@@ -12,9 +13,6 @@ function AdminBloqueiosPage() {
       await Promise.all(usuarios.map((usuario) => adminApi.bloqueiosUsuario(usuario.id)))
     ).flat()
   })
-  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(
-    null,
-  )
   const [avaliacao, setAvaliacao] = useState<{ id: string; acatar: boolean } | null>(null)
   const [parecer, setParecer] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -24,22 +22,26 @@ function AdminBloqueiosPage() {
     setEnviando(true)
     try {
       await adminApi.avaliarDesbloqueio(avaliacao.id, avaliacao.acatar, parecer.trim())
-      setFeedback({ message: 'Solicitação avaliada.', tone: 'success' })
+      notify.success('Pedido de desbloqueio avaliado.')
       setAvaliacao(null)
       setParecer('')
       reload()
       bloqueios.reload()
     } catch (e) {
-      setFeedback({ message: e instanceof Error ? e.message : 'Falha na avaliação', tone: 'error' })
+      notify.error(errorMessage(e, 'Falha na avaliação'))
     } finally {
       setEnviando(false)
     }
   }
   return (
     <>
-      <h2>Bloqueios</h2>
+      <p className="section-description">
+        Revise os pedidos enviados por usuários e consulte os bloqueios registrados. A decisão de
+        desbloqueio exige um parecer administrativo.
+      </p>
+      <h2>Bloqueios registrados</h2>
       {bloqueios.loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : bloqueios.error ? (
         <p className="error">{bloqueios.error}</p>
       ) : !bloqueios.data?.length ? (
@@ -66,10 +68,9 @@ function AdminBloqueiosPage() {
           </table>
         </div>
       )}
-      <h2>Solicitações de desbloqueio</h2>
-      {feedback && <FeedbackMessage message={feedback.message} tone={feedback.tone} />}
+      <h2>Pedidos de desbloqueio em análise</h2>
       {loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (

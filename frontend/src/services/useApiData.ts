@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export function useApiData<T>(load: () => Promise<T>, key = '') {
+export function useApiData<T>(load: () => Promise<T>, key = '', enabled = true) {
   const loadRef = useRef(load)
   useEffect(() => {
     loadRef.current = load
@@ -18,7 +18,11 @@ export function useApiData<T>(load: () => Promise<T>, key = '') {
       .finally(() => setLoading(false))
   }, [])
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false)
+      return
+    }
     queueMicrotask(reload)
-  }, [reload, key])
+  }, [reload, key, enabled])
   return { data, loading, error, reload }
 }

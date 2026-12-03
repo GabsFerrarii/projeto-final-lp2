@@ -1,18 +1,3 @@
-export interface HealthResponse {
-  status: string
-  application: string
-}
-
-export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const response = await fetch('/api/health', { signal, cache: 'no-store' })
-
-  if (!response.ok) {
-    throw new Error(`API respondeu com HTTP ${response.status}`)
-  }
-
-  return response.json() as Promise<HealthResponse>
-}
-
 export type Usuario = {
   id: string
   nome: string
@@ -163,6 +148,11 @@ export const adminApi = {
   bloqueiosUsuario: (id: string) => api<Bloqueio[]>(`/bloqueios/usuario/${id}`),
   cadastrarUsuario: (nome: string, senha: string) =>
     api<UsuarioResumo>('/usuarios', { method: 'POST', body: JSON.stringify({ nome, senha }) }),
+  cadastrarVinculoProfessor: (id: string, matricula: string, dataInicio: string) =>
+    api<Vinculo>(`/usuarios/${id}/vinculos/professor`, {
+      method: 'POST',
+      body: JSON.stringify({ matricula, dataInicio }),
+    }),
   nomearAdministrador: (id: string) =>
     api<UsuarioResumo>(`/usuarios/${id}/administrador`, { method: 'POST', body: '{}' }),
   vinculos: (id: string) => api<Vinculo[]>(`/usuarios/${id}/vinculos`),

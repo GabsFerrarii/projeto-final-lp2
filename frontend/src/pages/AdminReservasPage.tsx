@@ -1,27 +1,22 @@
 import { useState, type SubmitEvent } from 'react'
-import FeedbackMessage from '../components/FeedbackMessage'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import { reservasApi } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
 
 function AdminReservasPage() {
   const { data, loading, error, reload } = useApiData(reservasApi.pendentes)
-  const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(
-    null,
-  )
   const [rejeitandoId, setRejeitandoId] = useState<string | null>(null)
   const [motivo, setMotivo] = useState('')
   const [enviando, setEnviando] = useState(false)
   async function aprovar(id: string) {
     try {
       await reservasApi.aprovar(id)
-      setFeedback({ message: 'Reserva aprovada.', tone: 'success' })
+      notify.success('Reserva aprovada.')
       reload()
     } catch (e) {
-      setFeedback({
-        message: e instanceof Error ? e.message : 'Falha ao aprovar reserva',
-        tone: 'error',
-      })
+      notify.error(errorMessage(e, 'Falha ao aprovar reserva'))
     }
   }
   async function rejeitar(event: SubmitEvent<HTMLFormElement>) {
@@ -30,25 +25,25 @@ function AdminReservasPage() {
     setEnviando(true)
     try {
       await reservasApi.rejeitar(rejeitandoId, motivo.trim())
-      setFeedback({ message: 'Reserva rejeitada.', tone: 'success' })
+      notify.success('Reserva rejeitada.')
       setRejeitandoId(null)
       setMotivo('')
       reload()
     } catch (e) {
-      setFeedback({
-        message: e instanceof Error ? e.message : 'Falha ao rejeitar reserva',
-        tone: 'error',
-      })
+      notify.error(errorMessage(e, 'Falha ao rejeitar reserva'))
     } finally {
       setEnviando(false)
     }
   }
   return (
     <>
+      <p className="section-description">
+        Revise as solicitações de uso de espaços e registre uma aprovação ou motivo de rejeição.
+        Pedidos de desbloqueio ficam na outra aba de Revisões.
+      </p>
       <h2>Solicitações de reserva</h2>
-      {feedback && <FeedbackMessage message={feedback.message} tone={feedback.tone} />}
       {loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (

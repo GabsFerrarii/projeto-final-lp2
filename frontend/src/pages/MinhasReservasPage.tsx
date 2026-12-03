@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import Modal from '../components/Modal'
 import AppLink from '../routing/AppLink'
-import { reservasApi } from '../services/api'
+import { reservasApi, type Reserva } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useAuth } from '../services/AuthContext'
 import { useApiData } from '../services/useApiData'
 
@@ -12,14 +15,14 @@ function MinhasReservasPage() {
   )
   const [filtro, setFiltro] = useState('')
   const [periodo, setPeriodo] = useState('')
-  const [mensagem, setMensagem] = useState('')
+  const [reservaSelecionada, setReservaSelecionada] = useState<Reserva | null>(null)
   async function cancelar(id: string) {
     try {
       await reservasApi.cancelar(id)
-      setMensagem('Reserva cancelada.')
+      notify.success('Reserva cancelada.')
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao cancelar')
+      notify.error(errorMessage(e, 'Falha ao cancelar a reserva'))
     }
   }
   const reservas = (data ?? []).filter(
@@ -53,9 +56,8 @@ function MinhasReservasPage() {
           <option value="anteriores">Anteriores</option>
         </select>
       </div>
-      {mensagem && <p role="status">{mensagem}</p>}
       {loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : error ? (
         <p className="error">{error}</p>
       ) : reservas.length === 0 ? (
@@ -69,7 +71,7 @@ function MinhasReservasPage() {
                 <th>Início</th>
                 <th>Fim</th>
                 <th>Situação</th>
-                <th></th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -80,10 +82,24 @@ function MinhasReservasPage() {
                   </td>
                   <td>{new Date(r.inicioReserva).toLocaleString('pt-BR')}</td>
                   <td>{new Date(r.fimReserva).toLocaleString('pt-BR')}</td>
-                  <td>{r.situacao}</td>
                   <td>
-                    {['EM_ANALISE', 'ATIVA'].includes(r.situacao) && (
+                    <span className={r.situacao === 'RECUSADA' ? 'reservation-status-refused' : ''}>
+                      {r.situacao === 'RECUSADA' ? 'Recusada' : r.situacao}
+                    </span>
+                  </td>
+                  <td>
+                    {r.situacao === 'RECUSADA' ? (
+                      <button
+                        className="button-secondary"
+                        type="button"
+                        onClick={() => setReservaSelecionada(r)}
+                      >
+                        Ver motivo
+                      </button>
+                    ) : ['EM_ANALISE', 'ATIVA'].includes(r.situacao) ? (
                       <button onClick={() => cancelar(r.id)}>Cancelar</button>
+                    ) : (
+                      '—'
                     )}
                   </td>
                 </tr>
@@ -91,6 +107,26 @@ function MinhasReservasPage() {
             </tbody>
           </table>
         </div>
+      )}
+      {reservaSelecionada && (
+        <Modal title="Motivo da recusa" onClose={() => setReservaSelecionada(null)}>
+          <p className="refusal-dialog-context">
+            Reserva de <strong>{reservaSelecionada.espacoNome}</strong> ·{' '}
+            {new Date(reservaSelecionada.inicioReserva).toLocaleString('pt-BR')} –{' '}
+            {new Date(reservaSelecionada.fimReserva).toLocaleString('pt-BR')}
+          </p>
+          <div className="refusal-dialog-reason">
+            <strong>Motivo informado</strong>
+            <p>{reservaSelecionada.motivoRecusa?.trim() || 'Nenhum motivo foi informado.'}</p>
+          </div>
+          <button
+            className="button-secondary"
+            type="button"
+            onClick={() => setReservaSelecionada(null)}
+          >
+            Fechar
+          </button>
+        </Modal>
       )}
     </section>
   )

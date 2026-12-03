@@ -1,5 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { espacosApi } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
 
 function AdminEspacosPage() {
@@ -11,7 +13,6 @@ function AdminEspacosPage() {
   const [qtdProjetores, setProjetores] = useState('')
   const [area, setArea] = useState('')
   const [possuiSistemaDeSom, setSom] = useState(false)
-  const [mensagem, setMensagem] = useState('')
   const [editando, setEditando] = useState('')
   function selecionar(e: NonNullable<typeof data>[number]) {
     setEditando(e.id)
@@ -48,16 +49,16 @@ function AdminEspacosPage() {
       setProjetores('')
       setArea('')
       setEditando('')
-      setMensagem(editando ? 'Espaço atualizado.' : 'Espaço cadastrado.')
+      notify.success(editando ? 'Espaço atualizado.' : 'Espaço cadastrado.')
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao cadastrar')
+      notify.error(errorMessage(e, 'Falha ao salvar o espaço'))
     }
   }
   return (
     <>
       {loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
@@ -151,7 +152,6 @@ function AdminEspacosPage() {
             Sistema de som
           </label>
         )}
-        {mensagem && <p role="status">{mensagem}</p>}
         <div className="toolbar">
           <button>{editando ? 'Salvar' : 'Cadastrar'}</button>
           {editando && (
@@ -160,6 +160,7 @@ function AdminEspacosPage() {
               onClick={() => {
                 setEditando('')
                 setNome('')
+                notify.info('Edição cancelada.')
               }}
             >
               Cancelar edição

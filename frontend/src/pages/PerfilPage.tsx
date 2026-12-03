@@ -1,35 +1,48 @@
 import { useState, type SubmitEvent } from 'react'
+import AppLink from '../routing/AppLink'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { perfilApi } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useAuth } from '../services/AuthContext'
 import { useApiData } from '../services/useApiData'
+
+function hojeLocal() {
+  const agora = new Date()
+  return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`
+}
+
+const secoes = [
+  ['/perfil', 'Conta'],
+  ['/perfil/vinculos', 'Vínculos'],
+  ['/perfil/bloqueios', 'Bloqueios e pedidos'],
+] as const
 
 function PerfilPage() {
   const { usuario } = useAuth()
   const id = usuario!.id
-  const vinculos = useApiData(() => perfilApi.vinculos(id), id)
-  const bloqueios = useApiData(() => perfilApi.bloqueios(id), id)
-  const solicitacoes = useApiData(() => perfilApi.solicitacoes(id), id)
+  const pagina = window.location.pathname
+  const secao =
+    pagina === '/perfil/vinculos'
+      ? 'vinculos'
+      : pagina === '/perfil/bloqueios'
+        ? 'bloqueios'
+        : 'conta'
+  const vinculos = useApiData(() => perfilApi.vinculos(id), id, secao === 'vinculos')
+  const bloqueios = useApiData(() => perfilApi.bloqueios(id), id, secao === 'bloqueios')
+  const solicitacoes = useApiData(() => perfilApi.solicitacoes(id), id, secao === 'bloqueios')
   const [matricula, setMatricula] = useState('')
   const [bloqueioSelecionado, setBloqueioSelecionado] = useState('')
   const [justificativa, setJustificativa] = useState('')
-  const [mensagem, setMensagem] = useState('')
-  const [erroAcao, setErroAcao] = useState(false)
 
   async function cadastrarVinculo(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
-      await perfilApi.cadastrarVinculoAluno(
-        id,
-        matricula.trim(),
-        new Date().toISOString().slice(0, 10),
-      )
+      await perfilApi.cadastrarVinculoAluno(id, matricula.trim(), hojeLocal())
       setMatricula('')
-      setMensagem('Vínculo cadastrado.')
-      setErroAcao(false)
+      notify.success('Vínculo de aluno cadastrado.')
       vinculos.reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao cadastrar vínculo')
-      setErroAcao(true)
+      notify.error(errorMessage(e, 'Falha ao cadastrar vínculo'))
     }
   }
 
@@ -39,42 +52,65 @@ function PerfilPage() {
       await perfilApi.solicitarDesbloqueio(bloqueioSelecionado, justificativa.trim())
       setBloqueioSelecionado('')
       setJustificativa('')
-      setMensagem('Solicitação enviada.')
-      setErroAcao(false)
+      notify.success('Pedido de desbloqueio enviado para análise.')
       solicitacoes.reload()
       bloqueios.reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha na solicitação')
-      setErroAcao(true)
+      notify.error(errorMessage(e, 'Falha ao enviar o pedido'))
     }
   }
 
   return (
-    <div className="profile-layout">
-      <aside className="profile-summary">
-        <h2>{usuario?.nome}</h2>
-        <dl>
-          <dt>Login</dt>
-          <dd>{usuario?.login ?? 'Pendente'}</dd>
-          <dt>Perfil</dt>
-          <dd>{usuario?.permissao === 'ADMINISTRADOR' ? 'Administrador' : 'Usuário'}</dd>
-        </dl>
-      </aside>
-      <div className="profile-sections">
-        {mensagem && (
-          <p className={erroAcao ? 'error' : ''} role={erroAcao ? 'alert' : 'status'}>
-            {mensagem}
-          </p>
-        )}
+    <div className="profile-page">
+      <nav className="profile-tabs" aria-label="Seções do perfil">
+        {secoes.map(([to, label]) => (
+          <AppLink key={to} to={to} aria-current={pagina === to ? 'page' : undefined}>
+            {label}
+          </AppLink>
+        ))}
+      </nav>
 
+      {secao === 'conta' && (
+        <section className="profile-section profile-account">
+          <h2>Dados da conta</h2>
+          <p className="section-description">
+            A conta identifica seu acesso ao sistema. Ela é diferente dos vínculos acadêmicos
+            associados a você.
+          </p>
+          <dl>
+            <dt>Nome</dt>
+            <dd>{usuario?.nome}</dd>
+            <dt>Login</dt>
+            <dd>{usuario?.login ?? 'Pendente de migração'}</dd>
+            <dt>Permissão no sistema</dt>
+            <dd>{usuario?.permissao === 'ADMINISTRADOR' ? 'Administrador' : 'Usuário padrão'}</dd>
+            <dt>Vínculos acadêmicos</dt>
+            <dd>
+              Consulte e gerencie na seção <AppLink to="/perfil/vinculos">Vínculos</AppLink>.
+            </dd>
+          </dl>
+          {usuario?.permissao === 'ADMINISTRADOR' && (
+            <p className="role-note">
+              A permissão de administrador libera tarefas de gestão. Ela não substitui um vínculo de
+              aluno ou professor.
+            </p>
+          )}
+        </section>
+      )}
+
+      {secao === 'vinculos' && (
         <section className="profile-section">
           <h2>Vínculos acadêmicos</h2>
+          <p className="section-description">
+            Os vínculos determinam sua condição acadêmica e podem liberar operações específicas,
+            como solicitar reservas.
+          </p>
           {vinculos.loading ? (
-            <p>Carregando...</p>
+            <LoadingSkeleton />
           ) : vinculos.error ? (
             <p className="error">{vinculos.error}</p>
           ) : !vinculos.data?.length ? (
-            <p>Nenhum vínculo cadastrado.</p>
+            <p>Nenhum vínculo acadêmico cadastrado.</p>
           ) : (
             <div className="table-wrap">
               <table>
@@ -82,14 +118,25 @@ function PerfilPage() {
                   <tr>
                     <th>Tipo</th>
                     <th>Matrícula</th>
+                    <th>Período</th>
                     <th>Situação</th>
                   </tr>
                 </thead>
                 <tbody>
                   {vinculos.data.map((v) => (
                     <tr key={v.id}>
-                      <td>{v.tipo}</td>
+                      <td>
+                        {v.tipo === 'ALUNO'
+                          ? 'Aluno'
+                          : v.tipo === 'PROFESSOR'
+                            ? 'Professor'
+                            : v.tipo}
+                      </td>
                       <td>{v.matricula}</td>
+                      <td>
+                        {v.dataInicio}
+                        {v.dataFim ? ` a ${v.dataFim}` : ' até o momento'}
+                      </td>
                       <td>{v.ativo ? 'Ativo' : 'Inativo'}</td>
                     </tr>
                   ))}
@@ -97,108 +144,133 @@ function PerfilPage() {
               </table>
             </div>
           )}
-          <form className="inline-form" onSubmit={cadastrarVinculo}>
-            <label>
-              Matrícula de aluno
-              <input required value={matricula} onChange={(e) => setMatricula(e.target.value)} />
-            </label>
-            <button>Cadastrar vínculo</button>
-          </form>
-        </section>
-
-        <section className="profile-section">
-          <h2>Bloqueios</h2>
-          {bloqueios.loading ? (
-            <p>Carregando...</p>
-          ) : bloqueios.error ? (
-            <p className="error">{bloqueios.error}</p>
-          ) : !bloqueios.data?.length ? (
-            <p>Nenhum bloqueio.</p>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Situação</th>
-                    <th>Criado em</th>
-                    <th>Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bloqueios.data.map((b) => (
-                    <tr key={b.id}>
-                      <td>{b.status}</td>
-                      <td>{new Date(b.dataCriacao).toLocaleString('pt-BR')}</td>
-                      <td>
-                        {b.vigente && !b.solicitacaoDesbloqueioId ? (
-                          <button
-                            className="button-secondary"
-                            onClick={() => setBloqueioSelecionado(b.id)}
-                          >
-                            Solicitar desbloqueio
-                          </button>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {bloqueioSelecionado && (
-            <form className="inline-form" onSubmit={solicitarDesbloqueio}>
+          <div className="profile-action-block">
+            <h3>Vincular matrícula de aluno</h3>
+            <p>
+              Você pode adicionar seu próprio vínculo de aluno. Vínculos de professor são
+              cadastrados pela Administração.
+            </p>
+            <form className="inline-form" onSubmit={cadastrarVinculo}>
               <label>
-                Justificativa
+                Matrícula
                 <input
                   required
-                  value={justificativa}
-                  onChange={(e) => setJustificativa(e.target.value)}
+                  value={matricula}
+                  onChange={(e) => setMatricula(e.target.value)}
+                  autoComplete="off"
                 />
               </label>
-              <button>Enviar solicitação</button>
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={() => setBloqueioSelecionado('')}
-              >
-                Cancelar
-              </button>
+              <button disabled={!matricula.trim()}>Cadastrar vínculo de aluno</button>
             </form>
-          )}
+          </div>
         </section>
+      )}
 
-        <section className="profile-section">
-          <h2>Solicitações de desbloqueio</h2>
-          {solicitacoes.loading ? (
-            <p>Carregando...</p>
-          ) : solicitacoes.error ? (
-            <p className="error">{solicitacoes.error}</p>
-          ) : !solicitacoes.data?.length ? (
-            <p>Nenhuma solicitação.</p>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Situação</th>
-                    <th>Justificativa</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {solicitacoes.data.map((s) => (
-                    <tr key={s.id}>
-                      <td>{s.situacao}</td>
-                      <td>{s.justificativa}</td>
+      {secao === 'bloqueios' && (
+        <div className="profile-sections">
+          <section className="profile-section">
+            <h2>Bloqueios da conta</h2>
+            <p className="section-description">
+              Consulte as restrições registradas e, quando disponível, envie um pedido para análise
+              administrativa.
+            </p>
+            {bloqueios.loading ? (
+              <LoadingSkeleton />
+            ) : bloqueios.error ? (
+              <p className="error">{bloqueios.error}</p>
+            ) : !bloqueios.data?.length ? (
+              <p>Nenhum bloqueio registrado.</p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Situação</th>
+                      <th>Criado em</th>
+                      <th>Ação</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
+                  </thead>
+                  <tbody>
+                    {bloqueios.data.map((b) => (
+                      <tr key={b.id}>
+                        <td>
+                          {b.status}
+                          {b.vigente ? ' · Vigente' : ' · Encerrado'}
+                        </td>
+                        <td>{new Date(b.dataCriacao).toLocaleString('pt-BR')}</td>
+                        <td>
+                          {b.vigente && !b.solicitacaoDesbloqueioId ? (
+                            <button
+                              className="button-secondary"
+                              onClick={() => setBloqueioSelecionado(b.id)}
+                            >
+                              Pedir desbloqueio
+                            </button>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {bloqueioSelecionado && (
+              <form className="inline-form" onSubmit={solicitarDesbloqueio}>
+                <label>
+                  Justificativa
+                  <textarea
+                    required
+                    value={justificativa}
+                    onChange={(e) => setJustificativa(e.target.value)}
+                  />
+                </label>
+                <button disabled={!justificativa.trim()}>Enviar pedido</button>
+                <button
+                  className="button-secondary"
+                  type="button"
+                  onClick={() => setBloqueioSelecionado('')}
+                >
+                  Cancelar
+                </button>
+              </form>
+            )}
+          </section>
+
+          <section className="profile-section">
+            <h2>Pedidos de desbloqueio</h2>
+            {solicitacoes.loading ? (
+              <LoadingSkeleton />
+            ) : solicitacoes.error ? (
+              <p className="error">{solicitacoes.error}</p>
+            ) : !solicitacoes.data?.length ? (
+              <p>Nenhum pedido enviado.</p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Situação</th>
+                      <th>Justificativa</th>
+                      <th>Parecer</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {solicitacoes.data.map((s) => (
+                      <tr key={s.id}>
+                        <td>{s.situacao}</td>
+                        <td>{s.justificativa}</td>
+                        <td>{s.parecerAdmin ?? 'Aguardando análise'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   )
 }

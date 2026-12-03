@@ -1,10 +1,11 @@
 import AppLink from '../routing/AppLink'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { espacosApi } from '../services/api'
 import { useApiData } from '../services/useApiData'
 
 function EspacoDetalhePage({ id }: { id: string }) {
   const { data: espaco, loading, error } = useApiData(() => espacosApi.buscar(id), id)
-  if (loading) return <p>Carregando...</p>
+  if (loading) return <LoadingSkeleton />
   if (error) return <p className="error">{error}</p>
   if (!espaco) return null
   return (
@@ -32,7 +33,7 @@ function EspacoDetalhePage({ id }: { id: string }) {
           </>
         )}
       </dl>
-      <AppLink className="button-link" to={`/reservas/nova?espaco=${espaco.id}`}>
+      <AppLink className="button-link" to={`/reservas?espaco=${espaco.id}`}>
         Reservar
       </AppLink>
     </section>

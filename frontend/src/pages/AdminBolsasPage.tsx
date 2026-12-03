@@ -1,5 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { adminApi, espacosApi } from '../services/api'
+import { errorMessage, notify } from '../services/notifications'
 import { useApiData } from '../services/useApiData'
 
 function AdminBolsasPage() {
@@ -30,31 +32,34 @@ function AdminBolsasPage() {
   )
   const [alunoId, setAlunoId] = useState('')
   const [laboratorioId, setLaboratorioId] = useState('')
-  const [mensagem, setMensagem] = useState('')
   async function vincular(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
       await adminApi.vincularBolsa(alunoId, laboratorioId, new Date().toISOString().slice(0, 10))
-      setMensagem('Bolsa vinculada.')
+      notify.success('Bolsa vinculada ao laboratório.')
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao vincular bolsa')
+      notify.error(errorMessage(e, 'Falha ao vincular bolsa'))
     }
   }
   async function inativar(id: string) {
     try {
       await adminApi.inativarBolsa(id)
-      setMensagem('Bolsa inativada.')
+      notify.success('Bolsa inativada.')
       reload()
     } catch (e) {
-      setMensagem(e instanceof Error ? e.message : 'Falha ao inativar bolsa')
+      notify.error(errorMessage(e, 'Falha ao inativar bolsa'))
     }
   }
   return (
     <>
+      <p className="section-description">
+        Gerencie bolsas associadas a alunos com vínculo ativo e a laboratórios. O vínculo de aluno é
+        cadastrado em Pessoas; a bolsa é uma relação administrativa separada.
+      </p>
       <h2>Bolsas ativas</h2>
       {loading ? (
-        <p>Carregando...</p>
+        <LoadingSkeleton />
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
@@ -125,7 +130,6 @@ function AdminBolsasPage() {
         </label>
         <button>Vincular</button>
       </form>
-      {mensagem && <p role="status">{mensagem}</p>}
     </>
   )
 }
