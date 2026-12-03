@@ -74,7 +74,7 @@ class ServiceIntegrationTests {
         reservas.aprovar(reserva.getId(), administrador.getId());
         Bloqueio bloqueio = bloqueios.registrarNaoComparecimento(reserva.getId());
         assertTrue(bloqueios.estaBloqueado(aluno.getId()));
-        assertThrows(OperacaoNaoPermitidaException.class,
+        assertThrows(UsuarioBloqueadoException.class,
             () -> reservas.solicitar(aluno.getId(), sala.getId(), inicio.plusDays(1), inicio.plusDays(1).plusHours(1), 5));
         SolicitacaoDesbloqueio solicitacao = solicitacoes.solicitar(aluno.getId(), bloqueio.getId(), "Justificativa");
         assertEquals(1, solicitacoes.listarPendentes().size());

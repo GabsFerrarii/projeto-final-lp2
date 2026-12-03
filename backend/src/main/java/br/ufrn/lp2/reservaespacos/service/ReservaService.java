@@ -9,6 +9,7 @@ import br.ufrn.lp2.reservaespacos.domain.Usuario;
 import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import br.ufrn.lp2.reservaespacos.exception.RecursoNaoEncontradoException;
 import br.ufrn.lp2.reservaespacos.exception.ReservaConflitanteException;
+import br.ufrn.lp2.reservaespacos.exception.UsuarioBloqueadoException;
 import br.ufrn.lp2.reservaespacos.repository.BloqueioRepository;
 import br.ufrn.lp2.reservaespacos.repository.EspacoRepository;
 import br.ufrn.lp2.reservaespacos.repository.ReservaRepository;
@@ -29,7 +30,7 @@ public class ReservaService {
     private final BloqueioRepository bloqueios;
 
     public ReservaService(ReservaRepository reservas, UsuarioRepository usuarios,
-                          EspacoRepository espacos, BloqueioRepository bloqueios) {
+            EspacoRepository espacos, BloqueioRepository bloqueios) {
         this.reservas = reservas;
         this.usuarios = usuarios;
         this.espacos = espacos;
@@ -39,7 +40,7 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public Reserva buscar(UUID id) {
         return reservas.findById(id)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Reserva nao encontrada: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Reserva nao encontrada: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -59,15 +60,18 @@ public class ReservaService {
 
     @Transactional
     public Reserva solicitar(UUID usuarioId, UUID espacoId, LocalDateTime inicio,
-                             LocalDateTime fim, int qtdPessoas) {
+            LocalDateTime fim, int qtdPessoas) {
         validarPeriodo(inicio, fim);
         Usuario usuario = usuarios.findById(usuarioId)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + usuarioId));
         Espaco espaco = espacos.findById(espacoId)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Espaco nao encontrado: " + espacoId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Espaço não encontrado: " + espacoId));
         validarCapacidade(espaco, qtdPessoas);
+        if (usuario.estaBloqueado()) {
+            throw new UsuarioBloqueadoException("Usuário bloqueado não pode efetuar reservas");
+        }
         if (!espaco.podeSerReservadoPor(usuario)) {
-            throw new OperacaoNaoPermitidaException("Usuario nao pode reservar este espaco");
+            throw new OperacaoNaoPermitidaException("Usuário não pode reservar este espaço");
         }
         verificarConflitoAtivo(espacoId, inicio, fim);
 
@@ -84,7 +88,7 @@ public class ReservaService {
         exigirEmAnalise(reserva);
         PerfilAdministrador admin = buscarAdministrador(administradorId);
         verificarConflitoAtivo(reserva.getEspaco().getId(),
-            reserva.getInicioReserva(), reserva.getFimReserva());
+                reserva.getInicioReserva(), reserva.getFimReserva());
         admin.aprovarSolicitacao(reserva);
         return reservas.save(reserva);
     }
@@ -101,7 +105,7 @@ public class ReservaService {
     public Reserva cancelar(UUID reservaId, UUID usuarioId) {
         Reserva reserva = buscar(reservaId);
         Usuario usuario = usuarios.findById(usuarioId)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
         Optional<Bloqueio> bloqueio = usuario.cancelarReserva(reserva);
         bloqueio.ifPresent(bloqueios::save);
         return reservas.save(reserva);
@@ -115,16 +119,12 @@ public class ReservaService {
         return reservas.save(reserva);
     }
 
-    @Scheduled(
-        fixedDelayString = "${reserva.encerramento.intervalo-ms:60000}",
-        initialDelayString = "${reserva.encerramento.atraso-inicial-ms:60000}"
-    )
+    @Scheduled(fixedDelayString = "${reserva.encerramento.intervalo-ms:60000}", initialDelayString = "${reserva.encerramento.atraso-inicial-ms:60000}")
     @Transactional
     public void concluirReservasFinalizadas() {
         List<Reserva> finalizadas = reservas.findBySituacaoAndFimReservaLessThanEqual(
-            SituacaoReserva.ATIVA,
-            LocalDateTime.now()
-        );
+                SituacaoReserva.ATIVA,
+                LocalDateTime.now());
         for (Reserva reserva : finalizadas) {
             reserva.concluir();
         }
@@ -133,7 +133,7 @@ public class ReservaService {
 
     private PerfilAdministrador buscarAdministrador(UUID usuarioId) {
         Usuario usuario = usuarios.findById(usuarioId)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado: " + usuarioId));
         if (!usuario.estaAtivoComoAdmin()) {
             throw new OperacaoNaoPermitidaException("Administrador ativo e obrigatorio");
         }

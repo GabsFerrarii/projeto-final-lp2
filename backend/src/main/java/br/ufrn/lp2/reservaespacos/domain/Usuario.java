@@ -1,5 +1,7 @@
 package br.ufrn.lp2.reservaespacos.domain;
 
+import br.ufrn.lp2.reservaespacos.exception.UsuarioBloqueadoException;
+import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -67,8 +69,11 @@ public class Usuario {
         if (espaco == null) {
             throw new IllegalArgumentException("Espaco nao pode ser nulo");
         }
+        if (estaBloqueado()) {
+            throw new UsuarioBloqueadoException("Usuário bloqueado não pode efetuar reservas");
+        }
         if (!espaco.podeSerReservadoPor(this)) {
-            throw new IllegalStateException("Usuario nao pode reservar este espaco");
+            throw new OperacaoNaoPermitidaException("Usuário não pode reservar este espaço");
         }
         Reserva reserva = new Reserva(this, espaco);
         reservas.add(reserva);

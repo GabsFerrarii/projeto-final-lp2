@@ -3,6 +3,7 @@ package br.ufrn.lp2.reservaespacos.controller;
 import br.ufrn.lp2.reservaespacos.exception.OperacaoNaoPermitidaException;
 import br.ufrn.lp2.reservaespacos.exception.RecursoNaoEncontradoException;
 import br.ufrn.lp2.reservaespacos.exception.ReservaConflitanteException;
+import br.ufrn.lp2.reservaespacos.exception.UsuarioBloqueadoException;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ErroResponse> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(UsuarioBloqueadoException.class)
+    public ResponseEntity<ErroResponse> tratarUsuarioBloqueado(UsuarioBloqueadoException ex) {
+        return responder(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     @ExceptionHandler(OperacaoNaoPermitidaException.class)
