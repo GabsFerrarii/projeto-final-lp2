@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import { espacosApi } from '../services/api'
@@ -80,7 +81,10 @@ function AdminEspacosPage() {
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
-        <p>Nenhum espaço cadastrado.</p>
+        <EmptyState
+          title="Nenhum espaço cadastrado ainda."
+          description="Cadastre salas, laboratórios ou auditórios para que apareçam na consulta de espaços."
+        />
       ) : (
         <div className="table-wrap">
           <table>

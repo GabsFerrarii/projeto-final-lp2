@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import { adminApi, espacosApi } from '../services/api'
 import { errorMessage, notify } from '../services/notifications'
@@ -63,7 +64,10 @@ function AdminBolsasPage() {
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
-        <p>Nenhuma bolsa ativa.</p>
+        <EmptyState
+          title="Nenhuma bolsa ativa no momento."
+          description="Bolsas associadas a alunos e laboratórios aparecerão aqui quando forem cadastradas."
+        />
       ) : (
         <div className="table-wrap">
           <table>

@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import { adminApi, espacosApi, reservasApi, type Reserva } from '../services/api'
@@ -82,7 +83,10 @@ function AdminBloqueiosPage() {
       ) : reservasEmAndamento.error ? (
         <p className="error">{reservasEmAndamento.error}</p>
       ) : !reservasEmAndamento.data?.length ? (
-        <p>Nenhuma reserva em andamento pode ser avaliada agora.</p>
+        <EmptyState
+          title="Não há reservas em andamento para revisar agora."
+          description="Reservas que estejam dentro do horário reservado aparecerão aqui para avaliação de não comparecimento."
+        />
       ) : (
         <div className="table-wrap">
           <table>
@@ -123,7 +127,10 @@ function AdminBloqueiosPage() {
       ) : bloqueios.error ? (
         <p className="error">{bloqueios.error}</p>
       ) : !bloqueios.data?.length ? (
-        <p>Nenhum bloqueio.</p>
+        <EmptyState
+          title="Nenhum bloqueio registrado."
+          description="Quando um bloqueio for aplicado, ele aparecerá nesta lista com sua situação e data de criação."
+        />
       ) : (
         <div className="table-wrap">
           <table>
@@ -152,7 +159,10 @@ function AdminBloqueiosPage() {
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
-        <p>Nenhuma solicitação pendente.</p>
+        <EmptyState
+          title="Não há pedidos aguardando análise."
+          description="Novos pedidos de desbloqueio enviados pelos usuários aparecerão aqui."
+        />
       ) : (
         <div className="table-wrap">
           <table>

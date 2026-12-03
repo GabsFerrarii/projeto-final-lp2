@@ -50,11 +50,19 @@ function EspacosPage() {
         loading={loading}
         error={error}
         isEmpty={espacos.length === 0}
-        emptyMessage="Nenhum espaço encontrado. Ajuste os filtros e tente novamente."
+        emptyTitle={data?.length ? 'Nenhum espaço corresponde à busca.' : 'Nenhum espaço disponível.'}
+        emptyDescription={
+          data?.length
+            ? 'Tente outro nome ou tipo de espaço para ampliar os resultados.'
+            : 'Os espaços disponíveis para consulta aparecerão nesta lista.'
+        }
       >
         <div className="space-grid">
-          {espacos.map((e, index) => (
-            <article className={`space-card space-card-${index % 3}`} key={e.id}>
+          {espacos.map((e) => (
+            <article
+              className={`space-card space-card-${e.tipo.toLowerCase().replaceAll('_', '-')}`}
+              key={e.id}
+            >
               <div className="space-card-visual">
                 <div
                   className="space-visual-plan"

@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import AppLink from '../routing/AppLink'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import { perfilApi } from '../services/api'
 import { errorMessage, notify } from '../services/notifications'
@@ -110,7 +111,10 @@ function PerfilPage() {
           ) : vinculos.error ? (
             <p className="error">{vinculos.error}</p>
           ) : !vinculos.data?.length ? (
-            <p>Nenhum vínculo acadêmico cadastrado.</p>
+            <EmptyState
+              title="Esta conta ainda não tem vínculo acadêmico."
+              description="Cadastre um vínculo para liberar operações compatíveis com seu perfil."
+            />
           ) : (
             <div className="table-wrap">
               <table>
@@ -179,7 +183,10 @@ function PerfilPage() {
             ) : bloqueios.error ? (
               <p className="error">{bloqueios.error}</p>
             ) : !bloqueios.data?.length ? (
-              <p>Nenhum bloqueio registrado.</p>
+              <EmptyState
+                title="Não há bloqueios registrados na sua conta."
+                description="Se um bloqueio for aplicado, os detalhes e as opções disponíveis aparecerão aqui."
+              />
             ) : (
               <div className="table-wrap">
                 <table>
@@ -262,7 +269,10 @@ function PerfilPage() {
             ) : solicitacoes.error ? (
               <p className="error">{solicitacoes.error}</p>
             ) : !solicitacoes.data?.length ? (
-              <p>Nenhum pedido enviado.</p>
+              <EmptyState
+                title="Você ainda não enviou pedidos de desbloqueio."
+                description="Depois do envio, o andamento e o parecer da administração ficarão disponíveis aqui."
+              />
             ) : (
               <div className="table-wrap">
                 <table>

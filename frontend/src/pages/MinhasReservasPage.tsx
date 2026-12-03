@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import AppLink from '../routing/AppLink'
@@ -72,7 +73,34 @@ function MinhasReservasPage() {
       ) : error ? (
         <p className="error">{error}</p>
       ) : reservas.length === 0 ? (
-        <p>Nenhuma reserva encontrada.</p>
+        data?.length ? (
+          <EmptyState
+            title="Nenhuma reserva corresponde aos filtros."
+            description="Altere a situação ou o período para ver outras reservas."
+            action={
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => {
+                  setFiltro('')
+                  setPeriodo('')
+                }}
+              >
+                Limpar filtros
+              </button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title="Você ainda não tem reservas."
+            description="Suas solicitações e reservas aparecerão aqui depois que você pedir um espaço."
+            action={
+              <AppLink className="button-link" to="/espacos">
+                Explorar espaços
+              </AppLink>
+            }
+          />
+        )
       ) : (
         <div className="table-wrap">
           <table>

@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import Modal from '../components/Modal'
 import { reservasApi } from '../services/api'
@@ -47,7 +48,10 @@ function AdminReservasPage() {
       ) : error ? (
         <p className="error">{error}</p>
       ) : !data?.length ? (
-        <p>Nenhuma solicitação pendente.</p>
+        <EmptyState
+          title="Não há reservas aguardando revisão."
+          description="As novas solicitações de reserva aparecerão aqui para aprovação ou recusa."
+        />
       ) : (
         <div className="table-wrap">
           <table>

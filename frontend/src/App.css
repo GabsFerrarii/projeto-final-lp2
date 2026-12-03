@@ -549,7 +549,7 @@ textarea:focus-visible {
   overflow: hidden;
   padding: 13px 15px;
   border-bottom: 1px solid var(--line);
-  background-color: var(--surface);
+  background-color: var(--space-type-surface, var(--surface));
   background-image:
     linear-gradient(to right, rgb(23 25 20 / 9%) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(23 25 20 / 9%) 1px, transparent 1px);
@@ -557,15 +557,28 @@ textarea:focus-visible {
   background-size: 24px 24px;
 }
 
-.space-card-1 .space-card-visual {
-  background-color: var(--acid);
+.space-card-sala-de-aula .space-card-visual {
+  --space-type-surface: #eadfbd;
+
   background-image:
-    linear-gradient(to right, rgb(23 25 20 / 14%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(23 25 20 / 14%) 1px, transparent 1px);
+    linear-gradient(to right, rgb(23 25 20 / 10%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 25 20 / 10%) 1px, transparent 1px);
 }
 
-.space-card-2 .space-card-visual {
-  background-color: var(--surface);
+.space-card-laboratorio .space-card-visual {
+  --space-type-surface: #d8e6e3;
+
+  background-image:
+    linear-gradient(to right, rgb(23 25 20 / 10%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 25 20 / 10%) 1px, transparent 1px);
+}
+
+.space-card-auditorio .space-card-visual {
+  --space-type-surface: #e9d8ce;
+
+  background-image:
+    linear-gradient(to right, rgb(23 25 20 / 10%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 25 20 / 10%) 1px, transparent 1px);
 }
 
 .space-visual-plan {
@@ -610,11 +623,6 @@ textarea:focus-visible {
   font-weight: 680;
   letter-spacing: 0.055em;
   text-transform: uppercase;
-}
-
-.space-card-1 .space-kind,
-.space-card-2 .space-kind {
-  color: var(--ink-soft);
 }
 
 .space-card h2 {
@@ -1095,6 +1103,31 @@ tbody tr {
   color: var(--ink-soft);
   font-size: 0.84rem;
   line-height: 1.55;
+}
+
+.empty-state {
+  display: grid;
+  gap: 5px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.empty-state strong {
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.empty-state p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.empty-state-action {
+  margin-top: 4px;
 }
 
 .profile-section dl {

@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import FeedbackMessage from '../components/FeedbackMessage'
 import Modal from '../components/Modal'
@@ -105,7 +106,10 @@ function AdminUsuariosPage() {
         ) : error ? (
           <p className="error">{error}</p>
         ) : !data?.length ? (
-          <p>Nenhuma conta cadastrada.</p>
+          <EmptyState
+            title="Nenhuma conta cadastrada ainda."
+            description="As contas criadas pela administração aparecerão nesta lista."
+          />
         ) : (
           <div className="table-wrap">
             <table>
@@ -216,7 +220,10 @@ function VinculosAdmin({ id }: { id: string }) {
       ) : vinculos.error ? (
         <p className="error">{vinculos.error}</p>
       ) : !vinculos.data?.length ? (
-        <p>Nenhum vínculo acadêmico cadastrado.</p>
+        <EmptyState
+          title="Esta conta ainda não tem vínculo acadêmico."
+          description="Os vínculos de aluno ou professor serão listados aqui quando forem cadastrados."
+        />
       ) : (
         <div className="table-wrap">
           <table>
