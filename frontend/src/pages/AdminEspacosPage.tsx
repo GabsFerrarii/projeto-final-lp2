@@ -103,8 +103,16 @@ function AdminEspacosPage() {
                   <td>{e.tipo}</td>
                   <td>{e.departamento}</td>
                   <td>
-                    <button onClick={() => selecionar(e)}>Editar</button>
-                    <button type="button" className="button-secondary" onClick={() => setExcluindo({ id: e.id, nome: e.nome })}>Excluir</button>
+                    <div className="table-actions">
+                      <button onClick={() => selecionar(e)}>Editar</button>
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        onClick={() => setExcluindo({ id: e.id, nome: e.nome })}
+                      >
+                        Excluir
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

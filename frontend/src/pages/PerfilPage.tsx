@@ -32,14 +32,26 @@ function PerfilPage() {
   const bloqueios = useApiData(() => perfilApi.bloqueios(id), id, secao === 'bloqueios')
   const solicitacoes = useApiData(() => perfilApi.solicitacoes(id), id, secao === 'bloqueios')
   const [matricula, setMatricula] = useState('')
+  const [dataFimVinculo, setDataFimVinculo] = useState('')
   const [bloqueioSelecionado, setBloqueioSelecionado] = useState('')
   const [justificativa, setJustificativa] = useState('')
 
   async function cadastrarVinculo(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    const dataInicio = hojeLocal()
+    if (dataFimVinculo && dataFimVinculo < dataInicio) {
+      notify.warning('Confira a data final', 'Ela deve ser igual ou posterior à data de início.')
+      return
+    }
     try {
-      await perfilApi.cadastrarVinculoAluno(id, matricula.trim(), hojeLocal())
+      await perfilApi.cadastrarVinculoAluno(
+        id,
+        matricula.trim(),
+        dataInicio,
+        dataFimVinculo || null,
+      )
       setMatricula('')
+      setDataFimVinculo('')
       notify.success('Vínculo de aluno cadastrado.')
       vinculos.reload()
     } catch (e) {
@@ -162,6 +174,15 @@ function PerfilPage() {
                   value={matricula}
                   onChange={(e) => setMatricula(e.target.value)}
                   autoComplete="off"
+                />
+              </label>
+              <label>
+                Fim do vínculo (opcional)
+                <input
+                  type="date"
+                  min={hojeLocal()}
+                  value={dataFimVinculo}
+                  onChange={(e) => setDataFimVinculo(e.target.value)}
                 />
               </label>
               <button disabled={!matricula.trim()}>Cadastrar vínculo de aluno</button>
